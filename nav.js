@@ -1,4 +1,4 @@
-/* SK Education — shared UI helpers (icons, nav, drawer, install, admin-message popup) */
+/* Swami Vivekanand Study Point — shared UI helpers (icons, nav, drawer, install, admin-message popup) */
 const ICONS={
  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  book:'<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
@@ -58,7 +58,7 @@ function doLogout(){
 function openSocial(url){openExternal(url)}
 async function openShare(){
   const url=await shareUrl();
-  if(navigator.share&&!window.IN_TG){try{await navigator.share({title:"SK Education",text:"SK Education - Free Education Material",url})}catch(e){}}
+  if(navigator.share&&!window.IN_TG){try{await navigator.share({title:"Swami Vivekanand Study Point",text:"Swami Vivekanand Study Point - Free Education Material",url})}catch(e){}}
   else{try{await navigator.clipboard?.writeText(url)}catch(e){}toast("Website link copied")}
 }
 function setupInstall(){
@@ -190,7 +190,7 @@ function showAdminPopup(text,ts){
 }
 function initAdminMsgPopup(){
   let tdb=null;try{tdb=db}catch(e){}
-  if(!tdb||!isLoggedIn()||/(chat|login|signup|ss)\.html$/.test(location.pathname))return;
+  if(!tdb||!isLoggedIn()||/(chat|login|signup|control)\.html$/.test(location.pathname))return;
   const base=tdb.ref("chats/"+getUserId()),st={};let t=null;
   const recompute=()=>{
     const unread=st.last_sender==="admin"&&!!st.last_timestamp&&(!st.user_read_until||st.last_timestamp>st.user_read_until);
@@ -266,5 +266,5 @@ function skJoinPopup(opts){
 
 /* ---- daily visit marker: every logged-in user page counts the user as "came today" (throttled, runs after first paint) ---- */
 document.addEventListener("DOMContentLoaded",()=>{
-  try{ if(isLoggedIn()&&!/(ss|login|signup|error-handler)\.html$/.test(location.pathname)) idle(()=>registerUser().catch(()=>{}),2500); }catch(e){}
+  try{ if(isLoggedIn()&&!/(control|login|signup|error-handler)\.html$/.test(location.pathname)) idle(()=>registerUser().catch(()=>{}),2500); }catch(e){}
 });

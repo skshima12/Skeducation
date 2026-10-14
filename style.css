@@ -1231,3 +1231,12 @@ body{overflow-x:hidden}
 @media (min-width:1500px){html:not(.tg) .content{max-width:1360px}}
 
 .dur-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.dur-chips button{flex:1 1 60px;min-height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:12.5px;cursor:pointer}.dur-chips button:hover{border-color:var(--brand1);color:var(--brand1)}
+
+/* v2.4 — long brand name + Instagram link */
+.topbar .brand{min-width:0;flex:1}
+.topbar .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.drawer-head h2{font-size:14px;line-height:1.25;text-transform:uppercase;letter-spacing:.2px}
+.drawer-head small{display:block;margin-top:2px;font-weight:600}
+.drawer-link.ig-link{margin-bottom:6px;background:linear-gradient(135deg,rgba(245,133,41,.14),rgba(221,42,123,.14) 50%,rgba(129,52,175,.14));border:1px solid color-mix(in srgb,#DD2A7B 35%,transparent)}
+.drawer-link.ig-link .svg-ico{color:#DD2A7B}
+.big-welcome{overflow-wrap:anywhere}

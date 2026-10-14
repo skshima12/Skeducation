@@ -1,11 +1,11 @@
-/* SK Education — fast data layer (no Firebase SDK needed).
+/* Swami Vivekanand Study Point — fast data layer (no Firebase SDK needed).
    Courses / PDFs / banners are read over plain HTTPS (REST) and cached in localStorage
    (stale-while-revalidate): 2nd visit onwards pages paint instantly from cache while
    fresh data is fetched quietly in the background. */
 (function () {
   var DB_MAIN = "https://educationqpp-default-rtdb.firebaseio.com"; // courses, pdfs, banners, mod apks/sites, settings
   var DB_TEST = "https://testing-5ce76-default-rtdb.firebaseio.com"; // test series only (testMeta, testSeries)
-  var VER = "10"; // bump to invalidate every user's cache
+  var VER = "11"; // bump to invalidate every user's cache
   var TTL = { batches: 5 * 60e3, pdfs: 5 * 60e3, banners: 10 * 60e3, thumbs: 5 * 60e3, modApks: 3 * 60e3, modSites: 3 * 60e3, testMeta: 2 * 60e3, testSeries: 2 * 60e3, joinPopup: 10 * 60e3 };
   var inflight = {}, mem = {};
 
@@ -114,7 +114,7 @@
    screen instantly, re-checked every 45 s and when the app comes back to the foreground. */
 (function () {
   var p = location.pathname;
-  if (/(ss|error-handler)\.html$/.test(p)) return; // admin can always get in
+  if (/(control|error-handler)\.html$/.test(p)) return; // admin can always get in
   var URL_ = "https://educationqpp-default-rtdb.firebaseio.com/settings/maintenance.json";
   var box = null, cur = null;
   try { cur = JSON.parse(localStorage.getItem("sk_maint") || "null"); } catch (e) {}

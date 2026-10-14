@@ -1,4 +1,4 @@
-/* SK Education configuration (v2.3 — database shift)
+/* Swami Vivekanand Study Point configuration (v2.3 — database shift)
    MAIN database  (db)     : educationqpp  -> courses, PDFs, users, accounts, chat, banners,
                                               ratings, enrollments, settings, Mod APKs / Websites
    TEST SERIES    (testDb) : testing-5ce76 -> ONLY testSeries, testMeta, testQs, testBoard,
@@ -65,7 +65,7 @@ try {
 
 const APP_LOGO = "icons/icon-192.png";
 const LOGO_SM = "icons/logo-96.png";
-const INSTAGRAM_URL = "https://www.instagram.com/x2r_satendra_kushwaha/";
+const INSTAGRAM_URL = "https://www.instagram.com/pr_r_kharwar/";
 const TELEGRAM_URL = "https://t.me/Unknownboy01112";
 const WHATSAPP_NUMBER = "919153417231";
 const WHATSAPP_TEXT = "HELLO SIR";
@@ -82,9 +82,19 @@ const CATEGORIES = {science:"Science",math:"Mathematics",hindi:"Hindi",sanskrit:
 const CATEGORY_ICONS = {science:"🔬",math:"📐",hindi:"📝",sanskrit:"🕉️",sst:"🌍"};
 
 const TELEGRAM_GROUP_10 = TELEGRAM_GROUP;
-function getCategory(){ return "10"; }
-function setCategory(){ /* Class 12th removed — only 10th is available now */ }
-function categoryLabel(){ return "10th"; }
+/* v2.4 — Class 10th / 12th. Chosen class is remembered on this device; a batch without a "class" field is a 10th batch. */
+function getCategory(){ try{ return localStorage.getItem("sk_cat")==="12"?"12":"10" }catch(e){ return "10" } }
+function setCategory(c){ try{ localStorage.setItem("sk_cat",String(c)==="12"?"12":"10") }catch(e){} }
+function categoryLabel(){ return getCategory()==="12"?"12th":"10th"; }
+function batchClass(b){ return String(b&&b.class)==="12"?"12":"10"; }
+function batchesOfClass(all,cls){ const o={},c=cls||getCategory();Object.keys(all||{}).forEach(k=>{if(all[k]&&batchClass(all[k])===c)o[k]=all[k]});return o; }
+/* renders the "Class 10th | Class 12th" switch into an element; picking the other class reloads the page */
+function mountClassSwitch(el){
+  if(!el)return;const cur=getCategory();
+  el.className="seg class-seg";
+  el.innerHTML=["10","12"].map(c=>`<button type="button" data-c="${c}" class="${c===cur?"on":""}">Class ${c}th</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button[data-c]");if(!b||b.dataset.c===getCategory())return;setCategory(b.dataset.c);location.reload()};
+}
 // Courses/PDFs ab main database (educationqpp / db) se aate hain.
 function coursesDb(){ return db; }
 

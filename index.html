@@ -1,21 +1,22 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SK Education</title>
-<meta name="theme-color" content="#0B0E15"><meta name="description" content="SK Education - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://educationqpp-default-rtdb.firebaseio.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script></head>
-<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span>SK Education</span></div><button class="icon-btn menu-btn" onclick="openDrawer()">☰</button></header>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Swami Vivekanand Study Point</title>
+<meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://educationqpp-default-rtdb.firebaseio.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span>Swami Vivekanand Study Point</span></div><button class="icon-btn menu-btn" onclick="openDrawer()">☰</button></header>
 <main class="content"><div class="hello" id="hello"></div><section class="banner"><div class="banner-track" id="bannerTrack"><div class="banner-slide skel"></div></div><div class="dots" id="bannerDots"></div></section>
-<div class="section-head"><h2>Courses</h2><a href="courses.html">All courses →</a></div><div class="course-row" id="courseRow"><div class="skel-row"><div class="skel"></div><div class="skel"></div></div></div>
+<div id="classSwitch"></div><div class="section-head"><h2>Courses</h2><a href="courses.html">All courses →</a></div><div class="course-row" id="courseRow"><div class="skel-row"><div class="skel"></div><div class="skel"></div></div></div>
 <div class="section-head"><h2>Quick Access</h2></div><div class="six-grid" id="quickGrid"></div>
-<div class="big-welcome">WELCOME TO SK EDUCATION<span>Free EDUCATION MATERIAL</span></div><div class="footer-credit"><b>SK Education</b>Made with ❤️ by Satendra Kumar</div></main>
+<div class="big-welcome">WELCOME TO SWAMI VIVEKANAND STUDY POINT<span>Free EDUCATION MATERIAL</span></div><div class="footer-credit"><b>Swami Vivekanand Study Point</b>Made with ❤️ by RK Sir</div></main>
 <nav class="bottom-nav"><button class="nav-item active" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div>
-<div class="drawer-back" id="drawerBack" onclick="if(event.target===this)closeDrawer()"><aside class="drawer"><div class="drawer-head"><img src="icons/logo-96.png" width="44" height="44" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><div><h2>SK EDUCATION</h2><small>by Satendra Kumar</small></div></div><div class="drawer-section">Account</div>
+<div class="drawer-back" id="drawerBack" onclick="if(event.target===this)closeDrawer()"><aside class="drawer"><div class="drawer-head"><img src="icons/logo-96.png" width="44" height="44" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><div><h2>SWAMI VIVEKANAND STUDY POINT</h2><small>By RK Sir</small></div></div><button class="drawer-link ig-link" onclick="openSocialMenu()"><i data-icon="camera"></i><b>Instagram · RK Sir</b></button><div class="drawer-section">Account</div>
 <button class="drawer-link" onclick="closeDrawer()"><i data-icon="home"></i><b>Home</b></button><button class="drawer-link" onclick="nav('courses.html')"><i data-icon="grid"></i><b>All Courses</b></button><button class="drawer-link" onclick="nav('my-courses.html')"><i data-icon="enrolled"></i><b>Enrolled Courses</b></button><button class="drawer-link" onclick="nav('profile.html')"><i data-icon="settings"></i><b>Settings</b></button><button class="drawer-link" onclick="nav('chat.html')"><i data-icon="chat"></i><b>Chat (support)</b></button><button class="drawer-link" onclick="nav('profile.html#rate')"><i data-icon="star"></i><b>Rate</b></button><button class="drawer-link" onclick="openShare()"><i data-icon="share"></i><b>Share</b></button>
 <div class="drawer-section">Mods</div><button class="drawer-link" onclick="nav('mod-apks.html')"><i data-icon="android"></i><b>Mod APKs</b></button><button class="drawer-link" onclick="nav('mod-websites.html')"><i data-icon="globe"></i><b>Mod Websites</b></button>
 <button class="drawer-link" style="color:var(--danger);margin-top:18px" onclick="doLogout()"><i data-icon="logout"></i><b>Logout</b></button></aside></div>
-<div class="install-banner" id="installBanner"><img src="icons/logo-96.png" width="40" height="40" alt=""><div class="grow"><b>Install SK Education</b><small>An app-like experience on your home screen</small></div><button id="installBtn">Install</button><button class="x" id="installClose">×</button></div><div id="toast"></div>
+<div class="install-banner" id="installBanner"><img src="icons/logo-96.png" width="40" height="40" alt=""><div class="grow"><b>Install Swami Vivekanand Study Point</b><small>An app-like experience on your home screen</small></div><button id="installBtn">Install</button><button class="x" id="installClose">×</button></div><div id="toast"></div>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
 
 if(!requireApp())return;
 document.getElementById("hello").innerHTML=`Hello <b>${esc(getUserName())}</b> 👋 — <span class="pill">Class ${categoryLabel()}</span> board exam preparation`;
+mountClassSwitch(document.getElementById("classSwitch"));
 setupInstall();
 idle(function(){registerUser().catch(()=>{});watchBlocked()},2000);
 (function renderQuickGrid(){
@@ -62,7 +63,7 @@ SKData.modSites(d=>{const e=document.getElementById("webCount");if(e&&d.length)e
 /* ---- banners (cache first) ---- */
 const state={bi:0,timer:null,sig:""};
 function renderBanners(arr){
-  if(!arr.length)arr=[{image:APP_LOGO,title:"SK Education"}];
+  if(!arr.length)arr=[{image:APP_LOGO,title:"Swami Vivekanand Study Point"}];
   const sig=JSON.stringify(arr.map(x=>x.image));if(sig===state.sig)return;state.sig=sig;
   clearInterval(state.timer);state.bi=0;
   const track=document.getElementById("bannerTrack"),dots=document.getElementById("bannerDots");
@@ -79,10 +80,10 @@ SKData.banners(d=>renderBanners(d)).then(d=>renderBanners(d)).catch(()=>renderBa
 
 /* ---- courses (cache first, then quiet refresh) ---- */
 const row=document.getElementById("courseRow");let autoT=null,rowSig="";
-function renderCourses(batches){
-  const keys=Object.keys(batches||{});
-  if(!keys.length){row.innerHTML=stateHtml("No courses yet","Please check again in a little while.");return}
-  const sig=JSON.stringify(batches);if(sig===rowSig)return;rowSig=sig;
+function renderCourses(all){
+  const batches=batchesOfClass(all),keys=Object.keys(batches);
+  if(!keys.length){row.innerHTML=stateHtml("No courses yet","No course has been added for Class "+categoryLabel()+" yet.");return}
+  const sig=getCategory()+JSON.stringify(batches);if(sig===rowSig)return;rowSig=sig;
   row.innerHTML=keys.map((id,i)=>{const b=batches[id];return `<a class="course-card" href="batch.html?batch=${encodeURIComponent(id)}"><img src="${esc(thumbOf(id,b))}" ${i<2?'fetchpriority="high"':'loading="lazy"'} decoding="async" width="240" height="135" alt="" onerror="this.onerror=null;this.src='${APP_LOGO}'"><div class="course-info"><h3>${esc(b.icon||"📚")} ${esc(b.name)}</h3><p>${esc(b.description||"Complete study material")}</p><span class="pill">📚 All Subjects</span></div></a>`}).join("");
   clearInterval(autoT);
   if(keys.length>2)autoT=setInterval(()=>{if(document.hidden)return;row.scrollBy({left:257,behavior:"smooth"});if(row.scrollLeft+row.clientWidth>=row.scrollWidth-5)row.scrollTo({left:0,behavior:"smooth"})},4500);

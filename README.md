@@ -10,7 +10,7 @@
 # SK Education — v2.2
 - **Signup first**: new visitors, and users who log out, land on `signup.html`. Below the form: "Already have an account? Login here".
 - **Signup User ID**: anything is allowed (`user@q244`, `user1234`, `@1244user`, `1245`, any language) except spaces. 4-24 characters. Spaces are removed while typing.
-- **Admin panel on phones** (`ss.html`): slide-in menu (☰), bottom bar (Home / Users / Tests / Chat / More), single-column forms, big touch targets. Desktop keeps the sidebar.
+- **Admin panel on phones** (`control.html`): slide-in menu (☰), bottom bar (Home / Users / Tests / Chat / More), single-column forms, big touch targets. Desktop keeps the sidebar.
 - **New popups**: delete, leave test and submit test use one styled dialog (`skDialog` in nav.js; `askConfirm` still works). Submit shows Answered / Unanswered / Total.
 - **Test time (minutes)**: admin sets how long the whole quiz may take (any number: 1, 10, 30, 60 ... with quick buttons) when uploading, single or bulk. Empty = 1 minute per question. One countdown for the whole test, auto-submits at 0; Previous / Next, Review mark and the question palette stay. Data: `testMeta/<id>/duration` (minutes).
 - **Before the test**: instructions are fully in Hindi, in italics.
@@ -25,7 +25,7 @@
 - Firebase rules: nothing new — `testSeries`, `testMeta`, `testReports` use the same write rules as before.
 
 # SK Education — v2.1
-- **Admin panel ab `ss.html` par hai** (`admin.html` hata diya, noindex + no-store). Purana link ab 404 dega. Telegram Mini App `?startapp=admin` bhi `ss.html` kholta hai.
+- **Admin panel ab `control.html` par hai** (`admin.html` hata diya, noindex + no-store). Purana link ab 404 dega. Telegram Mini App `?startapp=admin` bhi `control.html` kholta hai.
 - **Test Series add/delete** (batches jaise): Admin > Test Series > "🗂 Series" — naam, emoji, color, subjects (comma se) likhkar nayi series banayein; edit/delete bhi. Delete par us series ke saare tests, leaderboard aur reports hat jate hain. Default Class 10/12 bhi delete ho sakti hain. Data: `testSeries/<id>`.
 - **Bulk delete**: Tests list mein checkbox + subject/series filter + "Select all" + "Delete selected".
 - **Question report**: har question ke saath ⚠️ button → Wrong question / Wrong option / Formatting issue / Other (khud likhein). Admin > Test Series ke neeche "Question reports" mein dikhta hai (Resolved / Clear all). Data: `testReports/<testId>/<id>`.
@@ -85,3 +85,10 @@ Deploy the folder root on Vercel (same as before). Env variables: TELEGRAM_BOT_T
 
 ## After deploying
 Open the site once, then close and reopen — the 2nd open is the fast one. If a user still sees the old UI, the service worker (`sk-education-v7`) replaces it on the next visit. Bump `CACHE` in `sw.js` and `VER` in `data.js` whenever you deploy big changes.
+
+## v2.4 — Swami Vivekanand Study Point
+- **Naam badla**: "SK Education" ki jagah **Swami Vivekanand Study Point** (titles, header, manifest, alerts). Menu (☰) kholne par "Swami Vivekanand Study Point — By RK Sir" aur **Instagram · RK Sir** button (`instagram.com/pr_r_kharwar`) dikhta hai. Profile page ka Instagram link bhi yahi hai.
+- **`ss.html` → `control.html`**: admin panel ka naya address `/control.html` (Telegram `?startapp=admin` bhi yahi kholta hai). Purana `/ss.html` ab 404 dega.
+- **Batch add (control.html > Courses > "Add new batch")**: Class 10th / 12th chuniye, naam + description + emoji likhiye, thumbnail photo select karte hi wo upload hoti hai aur link apne aap ban kar box mein aa jata hai. Batch `batches/<id>` mein `class: "10"|"12"` ke saath save hota hai. Courses list mein All / 10th / 12th filter aur class badge hai.
+- **Users ke liye Class switch**: Home aur All Courses par "Class 10th | Class 12th" toggle. Jis batch mein `class` nahi hai wo 10th maana jata hai (purane batches waise hi chalenge).
+- **Firebase rules**: `batches` par admin write pehle se allowed hona chahiye (jaise `modApks`/`banners`). Agar "permission denied" aaye to `batches` ka write rule admin ke liye kholiye.

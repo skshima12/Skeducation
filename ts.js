@@ -1,4 +1,4 @@
-/* SK Education — Test Series shared helpers (subjects, best scores, leaderboard UI, count-up, confetti) */
+/* Swami Vivekanand Study Point — Test Series shared helpers (subjects, best scores, leaderboard UI, count-up, confetti) */
 const TS_CLASSES = {
   "10": { label: "Class 10th", tag: "Bihar Board • Matric", grad: "linear-gradient(135deg,#5B7CFA,#8B5CF6)", subjects: [
     ["physics", "Physics", "⚛️", "#5B7CFA"], ["chemistry", "Chemistry", "🧪", "#F5A524"], ["biology", "Biology", "🧬", "#34B47C"],
