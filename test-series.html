@@ -9,7 +9,8 @@ const P=new URLSearchParams(location.search),C=P.get("c"),S=P.get("s"),U=P.get("
 let tests=[];
 const q=encodeURIComponent;
 window.goBack=function(){ if(U)nav("test-series.html?c="+q(C)+"&s="+q(S)); else if(S)nav("test-series.html?c="+q(C)); else if(C||V)nav("test-series.html"); else nav("index.html"); };
-const cnt=(c,s,u)=>tests.filter(t=>t.cls===c&&(!s||t.subject===s)&&(u==null||subOf(c,s,t)===u)).length;
+const subjectMatches=(c,s,t)=>{const norm=v=>String(v||"").toLowerCase().replace(/[ _]/g,"-");const ts=norm(t.subject);if(s==="science"&&c==="10")return ["physics","chemistry","biology","science"].includes(ts);if(s==="social-science"&&c==="10")return ["social-science","socialscience","sst","social-studies"].includes(ts);return ts===norm(s)};
+const cnt=(c,s,u)=>tests.filter(t=>t.cls===c&&(!s||subjectMatches(c,s,t))&&(u==null||subOf(c,s,t)===u)).length;
 /* a test belongs to its subcategory, or to "_" (other) when it has none / the subcategory was removed */
 function subOf(c,s,t){const subs=tsSubsOf(c,s);return t.sub&&subs.some(x=>x[0]===t.sub)?t.sub:"_"}
 
@@ -36,7 +37,7 @@ function subCats(){
 }
 function testList(){
   const sub=tsSubject(C,S),subs=tsSubsOf(C,S),best=tsBest();
-  let list=tests.filter(t=>t.cls===C&&t.subject===S);
+  let list=tests.filter(t=>t.cls===C&&subjectMatches(C,S,t));
   let name="";
   if(subs.length&&U){list=list.filter(t=>subOf(C,S,t)===U);name=U==="_"?"Other tests":tsSubName(C,S,U)}
   $("ttl").textContent=(name?name+" • ":"")+sub[1]+" • "+(TS_CLASSES[C]||{label:""}).label;

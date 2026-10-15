@@ -1,7 +1,7 @@
 /* Swami Vivekanand Study Point — Test Series shared helpers (subjects, best scores, leaderboard UI, count-up, confetti) */
 const TS_CLASSES = {
   "10": { label: "Class 10th", tag: "Bihar Board • Matric", grad: "linear-gradient(135deg,#5B7CFA,#8B5CF6)", subjects: [
-    ["physics", "Physics", "⚛️", "#5B7CFA"], ["chemistry", "Chemistry", "🧪", "#F5A524"], ["biology", "Biology", "🧬", "#34B47C"],
+    ["science", "Science", "🔬", "#34B47C"], ["social-science", "Social Science", "🌍", "#06B6D4"],
     ["hindi", "Hindi", "📖", "#EC4899"], ["sanskrit", "Sanskrit", "🕉️", "#F97316"], ["math", "Math", "📐", "#06B6D4"]] },
   "12": { label: "Class 12th", tag: "Bihar Board • Intermediate", grad: "linear-gradient(135deg,#F97316,#EC4899)", subjects: [
     ["hindi", "Hindi", "📖", "#EC4899"], ["english", "English", "🔤", "#8B5CF6"], ["math", "Math", "📐", "#06B6D4"],
