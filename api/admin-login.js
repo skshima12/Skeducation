@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   st.n += 1;
   if (st.n >= MAX) {
     st.until = now + LOCK_MS; st.n = 0;
-    alertTelegram(`⚠️ SK Education admin login: ${MAX} galat password try (IP ${ip}). 15 min ke liye lock.`);
+    alertTelegram(`⚠️ Swami Vivekanand Study Point admin login: ${MAX} galat password try (IP ${ip}). 15 min ke liye lock.`);
   }
   fails.set(ip, st);
   if (fails.size > 500) for (const [k, v] of fails) if (v.until < now && v.n === 0) fails.delete(k);

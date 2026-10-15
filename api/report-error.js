@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   const trail = Array.isArray(b.crumbs) ? b.crumbs.slice(-8).map(x => "  › " + s(x, 90)).join("\n") : "";
   const stack = s(b.stack, 700).split("\n").slice(0, 5).join("\n");
   const text = [
-    b.type === "test" ? "🧪 SK Education • TEST ALERT" : "🚨 SK Education • Website Error",
+    b.type === "test" ? "🧪 Swami Vivekanand Study Point • TEST ALERT" : "🚨 Swami Vivekanand Study Point • Website Error",
     `⏰ ${when}`,
     `📄 ${s(b.page, 120)}`,
     `👤 ${s(b.userName || "Guest", 60)}`,
