@@ -36,3 +36,5 @@ SK Education v1.7
       - read/write block ho to --secret-old / --secret-new dein, ya Firebase Console > Export JSON / Import JSON se karein.
    c) Deploy karein. Test series (testSeries/testMeta/testQs/testBoard/tsUsers/testReports) testing-5ce76 mein hi rahegi.
    d) Maintenance flag ab educationqpp ke settings/maintenance se aata hai.
+
+11. v2.5 ONE DATABASE: test series bhi educationqpp mein. Admin > Settings > "Move test series" se purana data ek baar copy karein, aur educationqpp ke Firebase rules mein testSeries/testMeta/testQs/testBoard/tsUsers/testReports wale rules testing-5ce76 jaise lagayein (README v2.5 dekhein).

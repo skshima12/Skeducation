@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin Panel - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point admin panel."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://educationqpp-default-rtdb.firebaseio.com" crossorigin><link rel="preconnect" href="https://testing-5ce76-default-rtdb.firebaseio.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script><script src="quiz-parser.js"></script><script src="ts.js"></script>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin Panel - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point admin panel."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://educationqpp-default-rtdb.firebaseio.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script><script src="quiz-parser.js"></script><script src="ts.js"></script>
 <style>
 .admin{max-width:1180px}
 .atabs{position:sticky;top:calc(56px + var(--safe-t));z-index:15;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -234,7 +234,12 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
   <p style="color:var(--muted);font-size:11px;margin:10px 2px 0">The daily record is saved from this update onwards. For earlier days only "last seen" is available.</p>
 </div></div>
 
-<div class="admin-section" id="sec-settings"><div class="set-grid">
+<div class="admin-section" id="sec-settings"><div class="page-card" id="dbMoveCard"><h2>🗄️ Move test series to the main database</h2>
+<p style="color:var(--muted);font-size:12px;margin:0 0 12px">The whole website now uses one database (educationqpp). Press the button once to copy your existing test series data (tests, questions, leaderboards, series, reports) from the old test database into it. Nothing is deleted from the old database.</p>
+<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:12px"><input type="checkbox" id="dbMoveOver"> Overwrite items that already exist in the main database</label>
+<button class="primary" type="button" id="dbMoveBtn">Copy test series now</button>
+<pre id="dbMoveLog" style="margin:12px 0 0;font-size:12px;white-space:pre-wrap;color:var(--muted);max-height:220px;overflow:auto"></pre></div>
+<div class="set-grid">
   <div class="page-card"><h2>Website Control</h2><form id="settingsForm"><div class="field"><label>Website domain / share link</label><input id="domain" type="url" placeholder="https://your-domain.com"></div><div class="field"><label>Maintenance reason</label><textarea id="maintReason" rows="3"></textarea></div><button class="primary">Save Settings</button></form><button id="maintBtn" type="button" class="danger" style="margin-top:10px;width:100%">Loading...</button></div>
   <div><div class="page-card"><h2>Admin Password</h2></div>
   <div class="page-card"><h2>Telegram Join Popup</h2>  <form id="jpForm"><div class="field"><label style="display:flex;gap:8px;align-items:center"><input id="jpOn" type="checkbox" style="width:auto" checked> Keep the popup enabled</label></div>
@@ -664,6 +669,45 @@ $("courseGrid").addEventListener("change",async e=>{
   }catch(err){toast(err.message,"error")}
 });
 
+
+
+/* ---------- v2.5: one-time copy of the test series from the old database into the main one ---------- */
+(function(){
+  const NODES=["testSeries","testMeta","testQs","testBoard","tsUsers","testReports"];
+  const log=t=>{const e=$("dbMoveLog");e.textContent+=t+"\n";e.scrollTop=e.scrollHeight};
+  $("dbMoveBtn").onclick=async()=>{
+    if(!await askConfirm("Copy test series?","Data is copied from the old test database into the main database. The old data stays untouched.","Copy",{kind:"warn"}))return;
+    const btn=$("dbMoveBtn"),over=$("dbMoveOver").checked;btn.disabled=true;$("dbMoveLog").textContent="";
+    let total=0,skipped=0;
+    try{
+      const oldApp=firebase.apps.find(a=>a.name==="oldTest")||firebase.initializeApp(oldTestFirebaseConfig,"oldTest"),old=oldApp.database();
+      for(const node of NODES){
+        log("• "+node+": reading old database…");
+        const src=(await withTimeout(old.ref(node).once("value"),90000)).val();
+        if(!src||typeof src!=="object"){log("  nothing to copy");continue}
+        let keys=Object.keys(src);
+        if(!over){
+          const have=await withTimeout(db.ref(node).once("value"),60000).then(x=>x.val()||{});
+          const k2=keys.filter(k=>!(k in have));skipped+=keys.length-k2.length;keys=k2;
+        }
+        const step=node==="testQs"||node==="testBoard"?5:25;
+        for(let i=0;i<keys.length;i+=step){
+          const up={};keys.slice(i,i+step).forEach(k=>{up[node+"/"+k]=src[k]});
+          await withTimeout(db.ref().update(up),90000);
+          log("  copied "+Math.min(i+step,keys.length)+" / "+keys.length);
+        }
+        total+=keys.length;if(!keys.length)log("  already there");
+      }
+      log("\nDone ✓  "+total+" items copied"+(skipped?", "+skipped+" skipped (already existed)":"")+".");
+      try{SKData.clear()}catch(e){}
+      toast("Test series copied ✓");
+    }catch(err){
+      const m=String(err&&err.message||err);
+      log("\nStopped: "+m);
+      toast(/permission/i.test(m)?"Permission denied — check Firebase rules (see README v2.5)":"Copy failed — "+m,"error");
+    }finally{btn.disabled=false}
+  };
+})();
 
 /* ---------- v2.4: Add a new batch (Class 10th / 12th) with auto thumbnail link ---------- */
 (function(){

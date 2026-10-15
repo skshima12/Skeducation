@@ -4,8 +4,8 @@
    fresh data is fetched quietly in the background. */
 (function () {
   var DB_MAIN = "https://educationqpp-default-rtdb.firebaseio.com"; // courses, pdfs, banners, mod apks/sites, settings
-  var DB_TEST = "https://testing-5ce76-default-rtdb.firebaseio.com"; // test series only (testMeta, testSeries)
-  var VER = "11"; // bump to invalidate every user's cache
+  var DB_TEST = DB_MAIN; // v2.5: test series (testMeta, testSeries) live in the same database now
+  var VER = "12"; // bump to invalidate every user's cache
   var TTL = { batches: 5 * 60e3, pdfs: 5 * 60e3, banners: 10 * 60e3, thumbs: 5 * 60e3, modApks: 3 * 60e3, modSites: 3 * 60e3, testMeta: 2 * 60e3, testSeries: 2 * 60e3, joinPopup: 10 * 60e3 };
   var inflight = {}, mem = {};
 

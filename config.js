@@ -1,7 +1,7 @@
 /* Swami Vivekanand Study Point configuration (v2.3 — database shift)
    MAIN database  (db)     : educationqpp  -> courses, PDFs, users, accounts, chat, banners,
                                               ratings, enrollments, settings, Mod APKs / Websites
-   TEST SERIES    (testDb) : testing-5ce76 -> ONLY testSeries, testMeta, testQs, testBoard,
+   TEST SERIES    (testDb) : same educationqpp database (v2.5) -> testSeries, testMeta, testQs, testBoard,
                                               tsUsers, testReports
    The old simaji-ff970 database is no longer used anywhere.
 */
@@ -41,7 +41,8 @@ const firebaseConfig = {
   measurementId: "G-KM7VG3ZPWY"
 };
 
-const testFirebaseConfig = {
+/* OLD test-series database. NOT used by the website any more — only control.html > Settings > "Move test series" reads it once to copy data. */
+const oldTestFirebaseConfig = {
   apiKey: "AIzaSyBJA-6ulrkajXAQZCNvR06_Lr-l9GxYPM8",
   authDomain: "testing-5ce76.firebaseapp.com",
   databaseURL: "https://testing-5ce76-default-rtdb.firebaseio.com",
@@ -51,16 +52,16 @@ const testFirebaseConfig = {
   appId: "1:236048523039:android:2b77e9729a8fe975f75a2a"
 };
 
-// db     = main database (educationqpp): everything except the test series.
-// testDb = test-series database (testing-5ce76): testSeries / testMeta / testQs /
-//          testBoard / tsUsers / testReports only.
+// v2.5 — ONE database for the whole website: educationqpp.
+// testDb is just another name for db (kept so every existing test-series line keeps working):
+// testSeries / testMeta / testQs / testBoard / tsUsers / testReports now live in educationqpp too.
 
 // Firebase SDK missing (blocked/slow network)? Fail soft: db / testDb stay null instead of crashing every page.
 let db = null, testDb = null;
 try {
   firebase.initializeApp(firebaseConfig);
   db = firebase.database();
-  testDb = firebase.initializeApp(testFirebaseConfig, "testWeb").database(); // test series only
+  testDb = db; // same database — no second Firebase app any more
 } catch (e) { console.warn("Firebase init failed:", e); }
 
 const APP_LOGO = "icons/icon-192.png";

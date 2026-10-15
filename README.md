@@ -92,3 +92,14 @@ Open the site once, then close and reopen — the 2nd open is the fast one. If a
 - **Batch add (control.html > Courses > "Add new batch")**: Class 10th / 12th chuniye, naam + description + emoji likhiye, thumbnail photo select karte hi wo upload hoti hai aur link apne aap ban kar box mein aa jata hai. Batch `batches/<id>` mein `class: "10"|"12"` ke saath save hota hai. Courses list mein All / 10th / 12th filter aur class badge hai.
 - **Users ke liye Class switch**: Home aur All Courses par "Class 10th | Class 12th" toggle. Jis batch mein `class` nahi hai wo 10th maana jata hai (purane batches waise hi chalenge).
 - **Firebase rules**: `batches` par admin write pehle se allowed hona chahiye (jaise `modApks`/`banners`). Agar "permission denied" aaye to `batches` ka write rule admin ke liye kholiye.
+- **Purana `/ss.html`**: vercel.json ke redirect se ab home page par bhej diya jata hai, chahe file project mein bachi ho. GitHub/Vercel se purani `ss.html` delete kar dena behtar hai.
+
+## v2.5 — Ek hi database (educationqpp)
+- Pura website ab sirf **educationqpp** use karta hai. Test series (`testSeries`, `testMeta`, `testQs`, `testBoard`, `tsUsers`, `testReports`) bhi isi mein hai. Code mein `testDb` ab `db` ka hi doosra naam hai, dusra Firebase app nahi banta.
+- **Purana test data copy karna (ek baar)**: Admin (`/control.html`) > Settings > **Move test series to the main database** > "Copy test series now". Ye `testing-5ce76` se data padhkar educationqpp mein likhta hai; purana data delete nahi hota. Jo items main DB mein pehle se hain wo skip hote hain (chahein to "Overwrite" tick karein).
+- **Firebase rules (educationqpp > Realtime Database) — copy karna zaroori hai**, warna tests nahi khulenge ya score save nahi hoga:
+  - public read: `testSeries`, `testMeta`, `testQs`, `testBoard`, `tsUsers`
+  - users ko write: `testBoard`, `tsUsers`, `testReports` (jaise `testing-5ce76` mein tha)
+  - admin ko write: `testSeries`, `testMeta`, `testQs`
+  - leaderboard ke liye index: `"testBoard": {"$t": {".indexOn": ["score"]}}`, `"tsUsers": {".indexOn": ["points"]}`
+- Copy ke baad tests check karein, phir chahein to `testing-5ce76` band kar sakte hain.
