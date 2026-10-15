@@ -64,8 +64,8 @@ try {
   testDb = db; // same database — no second Firebase app any more
 } catch (e) { console.warn("Firebase init failed:", e); }
 
-const APP_LOGO = "icons/icon-192.png";
-const LOGO_SM = "icons/logo-96.png";
+const APP_LOGO = "icons/icon-192.png?v=3";
+const LOGO_SM = "icons/logo-96.png?v=3";
 const INSTAGRAM_URL = "https://www.instagram.com/pr_r_kharwar/";
 /* >>> YouTube link: apna channel / video link yahan daalein (home ke "YouTube" tile aur menu mein khulega) <<< */
 const YOUTUBE_URL = "";

@@ -123,7 +123,7 @@
         document.body.appendChild(box);
         document.documentElement.style.overflow = "hidden";
       }
-      box.innerHTML = '<div style="max-width:340px"><img src="icons/icon-192.png" width="96" height="96" alt="" style="border-radius:50%;margin-bottom:16px" onerror="this.style.display=\'none\'">' +
+      box.innerHTML = '<div style="max-width:340px"><img src="icons/icon-192.png?v=3" width="96" height="96" alt="" style="border-radius:50%;margin-bottom:16px" onerror="this.style.display=\'none\'">' +
         '<h1 style="font-size:21px;margin:0 0 8px">The website is under maintenance 🛠️</h1>' +
         '<p style="margin:0 0 18px;color:#aab2c5;font-size:14.5px;line-height:1.6">' + esc((cur.reason || "").trim() || "Please come back in a little while.") + '</p>' +
         '<button id="maintRetry" type="button" style="border:0;border-radius:12px;padding:12px 26px;font-size:15px;font-weight:700;color:#fff;background:#4f6df5">Check again</button></div>';
