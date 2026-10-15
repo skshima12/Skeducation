@@ -4,11 +4,11 @@
 <main class="content"><div class="hello" id="hello"></div><section class="banner"><div class="banner-track" id="bannerTrack"><div class="banner-slide skel"></div></div><div class="dots" id="bannerDots"></div></section>
 <div id="classSwitch"></div><div class="section-head"><h2>Courses</h2><a href="courses.html">All courses →</a></div><div class="course-row" id="courseRow"><div class="skel-row"><div class="skel"></div><div class="skel"></div></div></div>
 <div class="section-head"><h2>Quick Access</h2></div><div class="six-grid" id="quickGrid"></div>
-<div class="big-welcome">WELCOME TO SWAMI VIVEKANAND STUDY POINT<span>Free EDUCATION MATERIAL</span></div><div class="footer-credit"><b>Swami Vivekanand Study Point</b>Made with ❤️ by RK Sir</div></main>
+<div class="big-welcome">WELCOME TO SWAMI VIVEKANAND STUDY POINT<span>Free EDUCATION MATERIAL</span></div><div class="footer-credit"><b>Swami Vivekanand Study Point By Rk Sir </b>Made with ❤️ by Arun Kumar & satendra Kumar </div></main>
 <nav class="bottom-nav"><button class="nav-item active" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div>
 <div class="drawer-back" id="drawerBack" onclick="if(event.target===this)closeDrawer()"><aside class="drawer"><div class="drawer-head"><img src="icons/logo-96.png" width="44" height="44" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><div><h2>SWAMI VIVEKANAND STUDY POINT</h2><small>By RK Sir</small></div></div><button class="drawer-link ig-link" onclick="openSocialMenu()"><i data-icon="camera"></i><b>Instagram · RK Sir</b></button><div class="drawer-section">Account</div>
 <button class="drawer-link" onclick="closeDrawer()"><i data-icon="home"></i><b>Home</b></button><button class="drawer-link" onclick="nav('courses.html')"><i data-icon="grid"></i><b>All Courses</b></button><button class="drawer-link" onclick="nav('my-courses.html')"><i data-icon="enrolled"></i><b>Enrolled Courses</b></button><button class="drawer-link" onclick="nav('profile.html')"><i data-icon="settings"></i><b>Settings</b></button><button class="drawer-link" onclick="nav('chat.html')"><i data-icon="chat"></i><b>Chat (support)</b></button><button class="drawer-link" onclick="nav('profile.html#rate')"><i data-icon="star"></i><b>Rate</b></button><button class="drawer-link" onclick="openShare()"><i data-icon="share"></i><b>Share</b></button>
-<div class="drawer-section">Mods</div><button class="drawer-link" onclick="nav('mod-apks.html')"><i data-icon="android"></i><b>Mod APKs</b></button><button class="drawer-link" onclick="nav('mod-websites.html')"><i data-icon="globe"></i><b>Mod Websites</b></button>
+<div class="drawer-section">More</div><button class="drawer-link" onclick="nav('test-series.html')"><i data-icon="test"></i><b>Test Series</b></button><button class="drawer-link" onclick="openYouTube()"><i data-icon="youtube"></i><b>YouTube</b></button>
 <button class="drawer-link" style="color:var(--danger);margin-top:18px" onclick="doLogout()"><i data-icon="logout"></i><b>Logout</b></button></aside></div>
 <div class="install-banner" id="installBanner"><img src="icons/logo-96.png" width="40" height="40" alt=""><div class="grow"><b>Install Swami Vivekanand Study Point</b><small>An app-like experience on your home screen</small></div><button id="installBtn">Install</button><button class="x" id="installClose">×</button></div><div id="toast"></div>
 <script>
@@ -24,8 +24,8 @@ idle(function(){registerUser().catch(()=>{});watchBlocked()},2000);
   document.getElementById("quickGrid").innerHTML=
    T("courses.html","grid","All Courses","Browse everything")+
    T("my-courses.html","enrolled","Enrolled Courses","Your courses")+
-   `<a class="feature" href="mod-websites.html"><div class="ico">${icon("globe",20)}</div><b>Mod Websites</b><small id="webCount">Useful sites</small></a>`+
-   `<a class="feature" href="mod-apks.html"><div class="ico">${icon("android",20)}</div><b>Mod APKs</b><small id="apkCount">Apps & games</small></a>`+
+   T("test-series.html","test","Test Series","Practice & compete")+
+   `<a class="feature" href="#" onclick="openYouTube();return false"><div class="ico">${icon("youtube",20)}</div><b>YouTube</b><small>Watch our videos</small></a>`+
    T(TELEGRAM_GROUP_10,"plane","Telegram Group","Notes & updates",true)+
    T("chat.html","chat","Support","Chat with admin");
 })();
@@ -57,8 +57,6 @@ idle(function(){registerUser().catch(()=>{});watchBlocked()},2000);
 })();
 
 /* ---- live counts on the Mod tiles ---- */
-SKData.modApks(d=>{const e=document.getElementById("apkCount");if(e&&d.length)e.textContent=d.length+" apps"}).catch(()=>{});
-SKData.modSites(d=>{const e=document.getElementById("webCount");if(e&&d.length)e.textContent=d.length+" sites"}).catch(()=>{});
 
 /* ---- banners (cache first) ---- */
 const state={bi:0,timer:null,sig:""};

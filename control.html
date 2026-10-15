@@ -97,7 +97,7 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
 
 <div class="admin-section active" id="sec-dashboard">
   <div class="dash-grid" id="dashGrid"></div>
-  <div class="page-card"><h2>Quick actions</h2><div class="quick-actions"><button class="primary" type="button" data-go="modapks"></button><button class="primary" type="button" data-go="modsites"></button><button class="secondary" type="button" data-go="chat"></button></div></div>
+  <div class="page-card"><h2>Quick actions</h2><div class="quick-actions"><button class="secondary" type="button" data-go="chat"></button></div></div>
   <div class="page-card"><h2>Security status</h2><p class="sec-note" id="secStatus"></p></div>
 </div>
 
@@ -167,32 +167,6 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
 <div class="admin-section" id="sec-reports">
 <div class="page-card" id="tsRepCard"><h2>⚠️ Question reports <span id="repCount" style="color:var(--muted);font-weight:500"></span></h2><p class="field-hint" style="margin:0 0 12px">Reports stay here until you mark them as resolved — even if the test has been deleted.</p><div class="toolbar"><select id="repFilter"><option value="">All types</option><option value="wrong_question">Wrong question</option><option value="wrong_option">Wrong option</option><option value="formatting">Formatting issue</option><option value="other">Other</option></select><button class="secondary mini" id="repReload" type="button">Reload</button></div><div id="repList" class="admin-list"><div class="empty">No reports</div></div></div>
 </div>
-<div class="admin-section" id="sec-modapks">
-<div class="page-card"><h2 id="apkFormTitle">Add Mod APK</h2><form id="apkForm">
-<div class="field"><label>Mod APK name *</label><input id="apkName" required maxlength="80"></div>
-<div class="field"><label>Version</label><input id="apkVer" maxlength="20"></div><div class="field"><label>File size</label><input id="apkSize" maxlength="20"></div>
-<div class="field"><label>Download link *</label><input id="apkUrl" required placeholder="https://..."></div>
-<div class="field"><label>About / description</label><textarea id="apkAbout" rows="3" maxlength="600"></textarea></div>
-<div class="field"><label>App icon (upload)</label><input id="apkFile" type="file" accept="image/*"></div>
-<div class="field"><label>Ya app icon ka link</label><div class="icon-prev"><img id="apkPrev" src="icons/icon-192.png" alt=""><input id="apkImg" placeholder="https://..." style="flex:1;min-width:0"></div></div>
-<div class="field"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input id="apkPin" type="checkbox" style="width:auto"> Pin to the top (Featured)</label></div>
-<button class="primary" id="apkSave" type="submit">Upload Mod APK</button><button class="secondary" id="apkCancel" type="button" hidden>Edit cancel</button>
-</form></div>
-<div class="page-card"><h2>Mod APKs <span id="apkCount" style="color:var(--muted);font-weight:500"></span></h2><div class="toolbar"><input class="search" id="apkSearch" placeholder="Search..."></div><div id="apkList" class="admin-list"><div class="skel"></div></div></div>
-</div>
-<div class="admin-section" id="sec-modsites">
-<div class="page-card"><h2 id="siteFormTitle">Add Website</h2><form id="siteForm">
-<div class="field"><label>Website name *</label><input id="siteName" required maxlength="80"></div>
-
-<div class="field"><label>Website link *</label><input id="siteUrl" required placeholder="https://..."></div>
-<div class="field"><label>About / description</label><textarea id="siteAbout" rows="3" maxlength="600"></textarea></div>
-<div class="field"><label>Website logo (upload)</label><input id="siteFile" type="file" accept="image/*"></div>
-<div class="field"><label>Ya website logo ka link</label><div class="icon-prev"><img id="sitePrev" src="icons/icon-192.png" alt=""><input id="siteImg" placeholder="https://..." style="flex:1;min-width:0"></div></div>
-<div class="field"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input id="sitePin" type="checkbox" style="width:auto"> Pin to the top (Featured)</label></div>
-<button class="primary" id="siteSave" type="submit">Upload Website</button><button class="secondary" id="siteCancel" type="button" hidden>Edit cancel</button>
-</form></div>
-<div class="page-card"><h2>Websites <span id="siteCount" style="color:var(--muted);font-weight:500"></span></h2><div class="toolbar"><input class="search" id="siteSearch" placeholder="Search..."></div><div id="siteList" class="admin-list"><div class="skel"></div></div></div>
-</div>
 <div class="admin-section" id="sec-courses">
 <div class="page-card" id="batchAddCard"><h2>➕ Add new batch</h2>
 <p style="color:var(--muted);font-size:12px;margin:0 0 12px">Choose the class, add a name and pick a thumbnail photo. The photo uploads as soon as you select it and its link is filled in automatically.</p>
@@ -259,7 +233,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
 themeInit();
 const $=id=>document.getElementById(id);
-const TABS=[["dashboard","Dashboard","home"],["users","Users","users"],["accounts","Accounts","lock"],["tests","Test Series","test"],["reports","Reports","flag"],["modapks","Mod APKs","android"],["modsites","Mod Websites","globe"],["courses","Courses","book"],["enroll","Enrollments","enrolled"],["activity","Daily Activity","calendar"],["chat","Chat","chat"],["banners","Banners","image"],["analysis","Analysis","chart"],["settings","Settings","settings"]];
+const TABS=[["dashboard","Dashboard","home"],["users","Users","users"],["accounts","Accounts","lock"],["tests","Test Series","test"],["reports","Reports","flag"],["courses","Courses","book"],["enroll","Enrollments","enrolled"],["activity","Daily Activity","calendar"],["chat","Chat","chat"],["banners","Banners","image"],["analysis","Analysis","chart"],["settings","Settings","settings"]];
 let users={},chatMeta={},ratingData={},activeUid=null,chatRef=null,chatHandler=null,chatsReady=false,typingT=0;
 
 /* ---------- static icons ---------- */
@@ -323,10 +297,10 @@ function openAdmin(){
   if(started)return;started=true;
   startUsers();
   // heavy parts start only after the panel is visible (chats = every conversation, ratings = every rating)
-  const lazy={reports:0,chat:0,banners:0,analysis:0,settings:0,courses:0,enroll:0,modapks:0,modsites:0,tests:0};
-  const load={reports:()=>repLoad(),chat:()=>startChats(),banners:()=>safe(()=>renderBanners()),analysis:()=>loadRatings(),settings:()=>safe(()=>loadSettings()),courses:()=>safe(()=>loadCourses()),enroll:()=>safe(()=>loadEnroll()),tests:()=>tsLoad(),modapks:()=>modLoad("modApks"),modsites:()=>modLoad("modSites")};
+  const lazy={reports:0,chat:0,banners:0,analysis:0,settings:0,courses:0,enroll:0,tests:0};
+  const load={reports:()=>repLoad(),chat:()=>startChats(),banners:()=>safe(()=>renderBanners()),analysis:()=>loadRatings(),settings:()=>safe(()=>loadSettings()),courses:()=>safe(()=>loadCourses()),enroll:()=>safe(()=>loadEnroll()),tests:()=>tsLoad()};
   window._lazyLoad=t=>{if(lazy[t]===0){lazy[t]=1;load[t]()}};
-  watchExpiry();renderDash();setTimeout(()=>{_lazyLoad("chat");_lazyLoad("modapks");_lazyLoad("modsites");_lazyLoad("tests");loadJoinPopup()},1800);                 // unread badge / new-message alerts
+  watchExpiry();renderDash();setTimeout(()=>{_lazyLoad("chat");_lazyLoad("tests");loadJoinPopup()},1800);                 // unread badge / new-message alerts
   setTimeout(()=>{["settings","banners","analysis"].forEach(_lazyLoad)},4000);
 }
 
@@ -791,96 +765,20 @@ $("enrList").onclick=async e=>{
 };
 
 /* ---------- Dashboard ---------- */
-const modData={modApks:{},modSites:{},tests:{}};
+const modData={tests:{}};
 function renderDash(){
   if(!$("dashGrid"))return;
   const today=skYmd(),all=Object.values(users);
   const came=all.filter(u=>cameOn(u,today)).length,fresh=all.filter(u=>u.firstSeen&&skYmd(new Date(u.firstSeen))===today).length;
   const unread=Object.entries(chatMeta).filter(([,c])=>isUnread(c)).length;
   const live=o=>Object.values(o).filter(x=>x.active!==false).length;
-  const cards=[["users","users","Total users",all.length],["activity","calendar","Visited today",came],["users","user","New today",fresh],["chat","chat","Unread chats",unread],["tests","test","Tests",live(modData.tests)],["modapks","android","Mod APKs",live(modData.modApks)],["modsites","globe","Mod Websites",live(modData.modSites)]];
+  const cards=[["users","users","Total users",all.length],["activity","calendar","Visited today",came],["users","user","New today",fresh],["chat","chat","Unread chats",unread],["tests","test","Tests",live(modData.tests)]];
   $("dashGrid").innerHTML=cards.map(([t,i,l,n])=>`<div class="stat" data-go="${t}"><div class="si">${icon(i,20)}</div><div><b>${n}</b><small>${l}</small></div></div>`).join("");
-  document.querySelectorAll("[data-go]").forEach(b=>{if(b.tagName==="BUTTON"&&!b.dataset.ok){b.dataset.ok=1;const m={modapks:["plus","Add Mod APK"],modsites:["plus","Add Mod Website"],chat:["chat","Open chats"]}[b.dataset.go];if(m)b.innerHTML=icon(m[0],16)+" "+m[1]}});
+  document.querySelectorAll("[data-go]").forEach(b=>{if(b.tagName==="BUTTON"&&!b.dataset.ok){b.dataset.ok=1;const m={chat:["chat","Open chats"]}[b.dataset.go];if(m)b.innerHTML=icon(m[0],16)+" "+m[1]}});
   const exp=+sessionStorage.getItem("sk_admin_exp")||0,left=Math.max(0,Math.round((exp-Date.now())/60000));
   $("secStatus").innerHTML="🔐 Admin login is verified on the server (the password is not stored in the browser or database).<br>⏱️ Session expires in "+(left>=60?Math.floor(left/60)+" hours "+left%60+" min":left+" min")+".<br>🚫 5 wrong attempts lock the login for 15 minutes and send a Telegram alert.";
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)setTab(g.dataset.go)});
-
-/* ---------- Mod APKs & Mod Websites (main database educationqpp: modApks/*, modSites/*) ---------- */
-const MODCFG={modApks:{p:"apk",img:"icon",extra:{Ver:"version",Size:"size"},title:"Mod APK"},modSites:{p:"site",img:"logo",extra:{},title:"Website"}};
-const modEdit={modApks:null,modSites:null};
-function modReset(node){
-  const c=MODCFG[node],p=c.p,g=k=>$(p+k);
-  modEdit[node]=null;g("Form").reset();g("Prev").src=APP_LOGO;g("Cancel").hidden=true;
-  g("FormTitle").textContent="Add "+c.title;g("Save").textContent="Upload "+c.title;
-}
-async function modLoad(node){
-  const s=await safe(()=>db.ref(node).once("value"),null,12000);
-  if(!s){$(MODCFG[node].p+"List").innerHTML='<div class="empty">Failed to load</div>';return}
-  modData[node]=s.val()||{};modRender(node);try{renderDash()}catch(e){}
-}
-function modRender(node){
-  const c=MODCFG[node],p=c.p,q=$(p+"Search").value.trim().toLowerCase();
-  const rows=Object.entries(modData[node]).filter(([,x])=>x&&x.name&&(!q||(x.name+" "+(x.about||"")).toLowerCase().includes(q)))
-   .sort((a,b)=>(b[1].pin?1:0)-(a[1].pin?1:0)||String(b[1].createdAt||"").localeCompare(String(a[1].createdAt||"")));
-  $(p+"Count").textContent="("+rows.length+")";
-  $(p+"List").innerHTML=rows.map(([id,x])=>{
-    const on=x.active!==false,sub=[x.version&&"v"+String(x.version).replace(/^v/i,""),x.size,hostOf(x.url)].filter(Boolean).join(" · ");
-    return `<div class="admin-row" data-id="${esc(id)}"><div class="mod-row${on?"":" off"}"><img src="${esc(safeUrl(x[c.img])||APP_LOGO)}" loading="lazy" alt="" onerror="this.onerror=null;this.src='${APP_LOGO}'"><div class="meta"><b>${x.pin?"★ ":""}${esc(x.name)}</b><small>${esc(sub)}${on?"":" · HIDDEN"}</small></div></div><div class="mini-actions"><button class="mini secondary" data-act="pin" title="Pin / Unpin">${icon("pin",14)}</button><button class="mini secondary" data-act="toggle" title="${on?"Hide":"Show"}" aria-label="${on?"Hide":"Show"}">${icon(on?"eye":"eyeoff",14)}</button><button class="mini secondary" data-act="edit" title="Edit">${icon("edit",14)}</button><button class="mini danger" data-act="del" title="Delete">${icon("trash",14)}</button></div></div>`;
-  }).join("")||'<div class="empty">Nothing added yet</div>';
-}
-function modInit(node){
-  const c=MODCFG[node],p=c.p,g=k=>$(p+k);
-  g("File").onchange=async()=>{
-    const f=g("File").files[0];if(!f)return;
-    try{toast("Uploading the image...");const u=await uploadImg(f);g("Img").value=u;g("Prev").src=u;toast("Image upload ho gayi ✓")}
-    catch(err){toast(err.message,"error")}
-  };
-  g("Img").oninput=()=>{g("Prev").src=safeUrl(g("Img").value)||APP_LOGO};
-  g("Cancel").onclick=()=>modReset(node);
-  g("Search").oninput=()=>modRender(node);
-  g("Form").onsubmit=async e=>{
-    e.preventDefault();
-    const name=g("Name").value.trim(),url=safeUrl(g("Url").value),img=g("Img").value.trim();
-    if(!name)return toast("Enter a name","error");
-    if(!url)return toast("Enter a valid link (https://...)","error");
-    if(node==="modSites"&&!safeUrl(img))return toast("Upload a website logo or enter its link","error");
-    if(img&&!safeUrl(img))return toast("The image link is invalid","error");
-    const o={name:name.slice(0,80),about:g("About").value.trim().slice(0,600),url,[c.img]:img?safeUrl(img):"",pin:g("Pin").checked};
-    Object.entries(c.extra).forEach(([k,f])=>o[f]=g(k).value.trim());
-    const btn=g("Save");btn.disabled=true;
-    try{
-      if(modEdit[node])await withTimeout(db.ref(node+"/"+modEdit[node]).update(o),8000);
-      else await withTimeout(db.ref(node).push(Object.assign(o,{active:true,createdAt:new Date().toISOString()})),8000);
-      try{SKData.clear()}catch(x){}
-      toast(modEdit[node]?"Updated ✓":"Uploaded ✓");modReset(node);await modLoad(node);
-    }catch(err){toast("Could not save — check the Firebase rules","error")}
-    finally{btn.disabled=false}
-  };
-  g("List").onclick=async e=>{
-    const b=e.target.closest("[data-act]");if(!b)return;
-    const id=b.closest("[data-id]").dataset.id,x=modData[node][id]||{};
-    try{
-      if(b.dataset.act==="edit"){
-        modEdit[node]=id;g("Name").value=x.name||"";g("Url").value=x.url||"";g("About").value=x.about||"";
-        g("Img").value=x[c.img]||"";g("Prev").src=safeUrl(x[c.img])||APP_LOGO;g("Pin").checked=!!x.pin;
-        Object.entries(c.extra).forEach(([k,f])=>g(k).value=x[f]||"");
-        g("FormTitle").textContent="Edit "+c.title;g("Save").textContent="Save changes";g("Cancel").hidden=false;
-        g("Form").scrollIntoView({behavior:"smooth",block:"start"});return;
-      }
-      if(b.dataset.act==="del"){
-        if(!await askConfirm("Delete this item?",x.name||""))return;
-        await withTimeout(db.ref(node+"/"+id).remove(),8000);delete modData[node][id];toast("Deleted");
-      }else{
-        const upd=b.dataset.act==="pin"?{pin:!x.pin}:{active:x.active===false};
-        await withTimeout(db.ref(node+"/"+id).update(upd),8000);Object.assign(x,upd);
-      }
-      try{SKData.clear()}catch(x2){}
-      modRender(node);renderDash();
-    }catch(err){toast("Could not update","error")}
-  };
-}
-modInit("modApks");modInit("modSites");
 
 /* ---------- whole-quiz time (minutes): quick chips fill the number box ---------- */
 document.querySelectorAll(".dur-chips").forEach(box=>box.onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;$(box.dataset.for).value=b.dataset.v});

@@ -3,9 +3,9 @@
    - CSS/JS/icons: instant from cache, refreshed in the background (stale-while-revalidate)
    - Firebase SDK (gstatic, versioned): cache-first
    - Firebase REST data + /api: never touched here (data.js has its own cache) */
-const CACHE = "sk-education-v25";
+const CACHE = "sk-education-v26";
 const CORE = [
-  "./", "index.html", "login.html", "signup.html", "courses.html", "my-courses.html", "profile.html", "chat.html", "mod-apks.html", "mod-websites.html", "site-view.html", "test-series.html", "test-play.html", "quiz-parser.js", "ts.js",
+  "./", "index.html", "login.html", "signup.html", "courses.html", "my-courses.html", "profile.html", "chat.html", "test-series.html", "test-play.html", "quiz-parser.js", "ts.js",
   "style.css", "data.js", "config.js", "nav.js", "tg.js", "manifest.json",
   "icons/icon-192.png", "icons/logo-96.png"
 ];

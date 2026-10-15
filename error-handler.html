@@ -52,7 +52,7 @@
     async function ehDiag(){
       const rows=[];
       rows.push(["Internet",navigator.onLine?"✅ Online":"❌ Offline"]);
-      rows.push(["data.js",window.SKData&&typeof SKData.modApks==="function"&&typeof SKData.testMeta==="function"?"✅ Latest (v"+SKData.VER+")":"❌ Old cached version — press 'Clear cache'"]);
+      rows.push(["data.js",window.SKData&&typeof SKData.batches==="function"&&typeof SKData.testMeta==="function"?"✅ Latest (v"+SKData.VER+")":"❌ Old cached version — press 'Clear cache'"]);
       rows.push(["Firebase SDK",window.firebase?"✅ Loaded":"❌ Failed to load"]);
       try{const r=await fetch("/api/admin-verify",{cache:"no-store"});rows.push(["Server /api",r.status===401||r.ok?"✅ Working":"⚠️ HTTP "+r.status])}catch(e){rows.push(["Server /api","❌ Could not connect"])}
       const sw=navigator.serviceWorker&&await navigator.serviceWorker.getRegistrations().catch(()=>[]);rows.push(["Service Worker",sw&&sw.length?"✅ Active":"— No"]);

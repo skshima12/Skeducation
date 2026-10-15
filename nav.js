@@ -21,6 +21,7 @@ const ICONS={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
  enrolled:'<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="m9 10 2 2 4-4"/>',
  broadcast:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>',
+ youtube:'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>',
  x:'<path d="M18 6 6 18M6 6l12 12"/>',
  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
@@ -56,6 +57,7 @@ function doLogout(){
   try{logoutSession()}finally{location.replace("signup.html")}
 }
 function openSocial(url){openExternal(url)}
+function openYouTube(){var u=(typeof YOUTUBE_URL==="string"?YOUTUBE_URL:"").trim();if(!/^https?:\/\//i.test(u)){toast("YouTube link will be added soon","error");return}openExternal(u)}
 async function openShare(){
   const url=await shareUrl();
   if(navigator.share&&!window.IN_TG){try{await navigator.share({title:"Swami Vivekanand Study Point",text:"Swami Vivekanand Study Point - Free Education Material",url})}catch(e){}}

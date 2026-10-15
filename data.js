@@ -3,10 +3,10 @@
    (stale-while-revalidate): 2nd visit onwards pages paint instantly from cache while
    fresh data is fetched quietly in the background. */
 (function () {
-  var DB_MAIN = "https://educationqpp-default-rtdb.firebaseio.com"; // courses, pdfs, banners, mod apks/sites, settings
+  var DB_MAIN = "https://educationqpp-default-rtdb.firebaseio.com"; // courses, pdfs, banners, settings, test series
   var DB_TEST = DB_MAIN; // v2.5: test series (testMeta, testSeries) live in the same database now
-  var VER = "12"; // bump to invalidate every user's cache
-  var TTL = { batches: 5 * 60e3, pdfs: 5 * 60e3, banners: 10 * 60e3, thumbs: 5 * 60e3, modApks: 3 * 60e3, modSites: 3 * 60e3, testMeta: 2 * 60e3, testSeries: 2 * 60e3, joinPopup: 10 * 60e3 };
+  var VER = "13"; // bump to invalidate every user's cache
+  var TTL = { batches: 5 * 60e3, pdfs: 5 * 60e3, banners: 10 * 60e3, thumbs: 5 * 60e3, testMeta: 2 * 60e3, testSeries: 2 * 60e3, joinPopup: 10 * 60e3 };
   var inflight = {}, mem = {};
 
   function cget(k) { try { return JSON.parse(localStorage.getItem("skc" + VER + ":" + k)); } catch (e) { return null; } }
@@ -72,20 +72,12 @@
   };
 
   /* object -> array of {id,...} (only active), pinned first, then newest */
-  function modMap(r) {
-    return Object.keys(r).map(function (k) { var o = r[k]; o.id = k; return o; })
-      .filter(function (x) { return x.active !== false && x.name; })
-      .sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
-  }
 
   window.SKData = {
     batches: function (cb) { return swr("batches", DB_MAIN, "batches", function (r) { return r; }, cb); },
     banners: function (cb) { return swr("banners", DB_MAIN, "banners", function (r) { return Object.values(r).filter(function (x) { return x && x.image; }); }, cb); },
     /* admin-set thumbnail overrides: settings/courseThumbs/<batchId> = { url } -> { batchId: url } */
     thumbs: function (cb) { return swr("thumbs", DB_MAIN, "settings/courseThumbs", function (r) { var o = {}; Object.keys(r).forEach(function (k) { if (r[k].url) o[k] = r[k].url; }); return o; }, cb); },
-    /* Mod APKs / Mod Websites (admin-managed, main database): newest + pinned first, hidden ones removed */
-    modApks: function (cb) { return swr("modApks", DB_MAIN, "modApks", modMap, cb); },
-    modSites: function (cb) { return swr("modSites", DB_MAIN, "modSites", modMap, cb); },
     testMeta: function (cb) { return swr("testMeta", DB_TEST, "testMeta", function (r) {
       return Object.keys(r).map(function (k) { var o = r[k]; o.id = k; return o; }).filter(function (x) { return x.active !== false && x.cls && x.subject; })
         .sort(function (a, b) { return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); }); }, cb); },

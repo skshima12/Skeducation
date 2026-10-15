@@ -1,6 +1,6 @@
 /* Swami Vivekanand Study Point configuration (v2.3 — database shift)
    MAIN database  (db)     : educationqpp  -> courses, PDFs, users, accounts, chat, banners,
-                                              ratings, enrollments, settings, Mod APKs / Websites
+                                              ratings, enrollments, settings
    TEST SERIES    (testDb) : same educationqpp database (v2.5) -> testSeries, testMeta, testQs, testBoard,
                                               tsUsers, testReports
    The old simaji-ff970 database is no longer used anywhere.
@@ -67,6 +67,8 @@ try {
 const APP_LOGO = "icons/icon-192.png";
 const LOGO_SM = "icons/logo-96.png";
 const INSTAGRAM_URL = "https://www.instagram.com/pr_r_kharwar/";
+/* >>> YouTube link: apna channel / video link yahan daalein (home ke "YouTube" tile aur menu mein khulega) <<< */
+const YOUTUBE_URL = "";
 const TELEGRAM_URL = "https://t.me/Unknownboy01112";
 const WHATSAPP_NUMBER = "919153417231";
 const WHATSAPP_TEXT = "HELLO SIR";
