@@ -1,29 +1,32 @@
+// Chat / rating alerts -> Telegram. Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+// Only signed-in, registered users can trigger it (nobody can spam your bot from outside).
+import { guard } from './_lib/bot.js';
+import { verifyIdToken, allowedUid } from './_lib/fb.js';
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ok:false,error:'Method not allowed'});
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ ok: false });
+  if (!guard(req, res, { name: 'tg', limit: 20 })) return;
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return res.status(503).json({ ok: false, error: 'Telegram env missing' });
+  const u = await verifyIdToken(req);
+  if (!u) return res.status(401).json({ ok: false, error: 'login_required' });
+  try { if (!(await allowedUid(u.uid))) return res.status(403).json({ ok: false, error: 'not_allowed' }); } catch (e) { return res.status(502).json({ ok: false }); }
+  let b = req.body;
+  try { if (typeof b === 'string') b = JSON.parse(b || '{}'); } catch (e) { b = {}; }
+  b = b || {};
+  if (b.type === 'login' || b.type === 'signup' || b.type === 'error') return res.status(200).json({ ok: true, ignored: true });
+  const who = String(b.userName || 'User').slice(0, 100), head = '📚 Swami Vivekanand Study Point • Class 10th\n\n';
   try {
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
-    if (!token || !chatId) return res.status(503).json({ok:false,error:'Telegram environment variables missing'});
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const type = body.type || 'message';
-    if (type === 'error') return res.status(200).json({ok:true,ignored:true}); // errors go to /api/report-error
-    const userName = String(body.userName || 'User').slice(0,100);
-    const messageText = String(body.messageText || '').slice(0,3500);
-    if (type === 'photo' && body.photoUrl) {
-      const caption = `📚 Swami Vivekanand Study Point • Class 10th\n\n💬 New Photo\n👤 ${userName}`;
-      const form = new URLSearchParams({chat_id: chatId, photo: String(body.photoUrl), caption});
-      const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
-      const j = await r.json();
-      if (!r.ok || !j.ok) return res.status(502).json({ok:false,error:j?.description||'Telegram photo send failed'});
-      return res.status(200).json({ok:true,result:j.result});
+    if (b.type === 'photo' && b.photoUrl) {
+      const f = new URLSearchParams({ chat_id: chat, photo: String(b.photoUrl), caption: head + '💬 New Photo\n👤 ' + who });
+      await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: 'POST', body: f });
+      return res.status(200).json({ ok: true });
     }
-    const text = `📚 Swami Vivekanand Study Point • Class 10th\n\n💬 New Message\n👤 ${userName}\n\n${messageText}`;
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,text,...(process.env.SITE_URL?{reply_markup:{inline_keyboard:[[{text:'Open admin panel',web_app:{url:process.env.SITE_URL.replace(/\/$/,'')+'/control.html'}}]]}}:{})})});
+    const text = b.type === 'rating'
+      ? head + '⭐ New rating: ' + (b.stars || '') + '/5\n👤 ' + who + (b.review ? '\n\n' + String(b.review).slice(0, 500) : '')
+      : head + '💬 New Message\n👤 ' + who + '\n\n' + String(b.messageText || '').slice(0, 3500);
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text }) });
     const j = await r.json();
-    if (!r.ok || !j.ok) return res.status(502).json({ok:false,error:j?.description||'Telegram send failed'});
-    return res.status(200).json({ok:true,result:j.result});
-  } catch (e) {
-    console.error(e);
-    return res.status(500).json({ok:false,error:e?.message||'Telegram error'});
-  }
+    return res.status(r.ok && j.ok ? 200 : 502).json({ ok: !!(r.ok && j.ok) });
+  } catch (e) { return res.status(502).json({ ok: false }); }
 }

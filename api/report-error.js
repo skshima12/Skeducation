@@ -1,3 +1,5 @@
+import { guard } from "./_lib/bot.js";
+import { dbPush } from "./_lib/fb.js";
 // Website errors -> Telegram. Uses a SEPARATE bot if ERROR_BOT_TOKEN + ERROR_CHAT_ID are set,
 // otherwise falls back to the main bot (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID).
 const hits = new Map(); // ip -> [timestamps]
@@ -11,6 +13,7 @@ const s = (v, n) => String(v ?? "").slice(0, n);
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (req.method === "POST" && !guard(req, res, { name: "err", limit: 20 })) return;
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
   const token = process.env.ERROR_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.ERROR_CHAT_ID || process.env.TELEGRAM_CHAT_ID;
@@ -41,6 +44,7 @@ export default async function handler(req, res) {
     trail ? "\n🧭 Last actions:\n" + trail : "",
     stack ? "\n🧵 " + stack : "",
   ].filter(x => x !== "").join("\n").slice(0, 3900);
+  if (b.type !== "test") { try { await dbPush("error_logs", { at: Date.now(), kind: s(b.kind || "error", 20), page: s(b.page, 120), msg: s(b.message, 300), code: s(b.code, 40), count: Math.max(1, Number(b.count) || 1), user: s(b.userName || "Guest", 60), device: device(b.device), ver: s(b.ver, 10) }); } catch (e) {} }
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
