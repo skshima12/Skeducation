@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test Series - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png?v=3"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script><script defer src="ts.js"></script></head>
-<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png?v=3" width="30" height="30" alt="SK"><span id="ttl">Test Series</span></div><button class="icon-btn" onclick="goBack()">←</button></header>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test Series - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sk-extra.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="sk-extra.js"></script><script defer src="nav.js"></script><script defer src="ts.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK"><span id="ttl">Test Series</span></div><button class="icon-btn" onclick="goBack()">←</button></header>
 <main class="content" id="stage"><div class="skel" style="height:140px"></div><div class="skel" style="height:96px;margin-top:12px"></div></main><nav class="bottom-nav"><button type="button" class="nav-item" onclick="nav('index.html')"><span>⌂</span>HOME</button><button type="button" class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item active" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button type="button" class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button type="button" class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div><div id="toast"></div>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
@@ -9,8 +9,7 @@ const P=new URLSearchParams(location.search),C=P.get("c"),S=P.get("s"),U=P.get("
 let tests=[];
 const q=encodeURIComponent;
 window.goBack=function(){ if(U)nav("test-series.html?c="+q(C)+"&s="+q(S)); else if(S)nav("test-series.html?c="+q(C)); else if(C||V)nav("test-series.html"); else nav("index.html"); };
-const subjectMatches=(c,s,t)=>{const norm=v=>String(v||"").toLowerCase().replace(/[ _]/g,"-");const ts=norm(t.subject);if(s==="science"&&c==="10")return ["physics","chemistry","biology","science"].includes(ts);if(s==="social-science"&&c==="10")return ["social-science","socialscience","sst","social-studies"].includes(ts);return ts===norm(s)};
-const cnt=(c,s,u)=>tests.filter(t=>t.cls===c&&(!s||subjectMatches(c,s,t))&&(u==null||subOf(c,s,t)===u)).length;
+const cnt=(c,s,u)=>tests.filter(t=>t.cls===c&&(!s||t.subject===s)&&(u==null||subOf(c,s,t)===u)).length;
 /* a test belongs to its subcategory, or to "_" (other) when it has none / the subcategory was removed */
 function subOf(c,s,t){const subs=tsSubsOf(c,s);return t.sub&&subs.some(x=>x[0]===t.sub)?t.sub:"_"}
 
@@ -20,7 +19,7 @@ function hub(){
   <div class="section-head"><h2>Choose your series</h2></div><div class="ts-classes">`+
   Object.keys(TS_CLASSES).map((k,i)=>`<a class="ts-class" style="background:${TS_CLASSES[k].grad};animation-delay:${i*90}ms" href="test-series.html?c=${q(k)}"><div class="n">${TS_CLASSES[k].custom?esc(TS_CLASSES[k].emoji||"📚"):esc(k)+"th"}</div><div><b>${esc(TS_CLASSES[k].label)}</b><small>${esc(TS_CLASSES[k].tag?TS_CLASSES[k].tag+" • ":"")}${cnt(k)} tests</small></div><div class="go">›</div></a>`).join("")+`</div>`+
   (Object.keys(TS_CLASSES).length?"":stateHtml("No series yet",""))+
-  `<a class="ts-board-btn" href="test-series.html?view=board">${icon("trophy",18)} Overall Leaderboard</a>`;
+  `<div class="xt-quick"><a href="test-series.html?view=search">🔎 Search tests</a><a href="test-series.html?view=bookmarks">★ Bookmarks</a><a href="progress.html">📈 My progress</a></div><a class="ts-board-btn" href="test-series.html?view=board">${icon("trophy",18)} Overall Leaderboard</a>`;
 }
 function classView(){
   const c=TS_CLASSES[C];if(!c){hub();return}
@@ -37,11 +36,25 @@ function subCats(){
 }
 function testList(){
   const sub=tsSubject(C,S),subs=tsSubsOf(C,S),best=tsBest();
-  let list=tests.filter(t=>t.cls===C&&subjectMatches(C,S,t));
+  let list=tests.filter(t=>t.cls===C&&t.subject===S);
   let name="";
   if(subs.length&&U){list=list.filter(t=>subOf(C,S,t)===U);name=U==="_"?"Other tests":tsSubName(C,S,U)}
   $("ttl").textContent=(name?name+" • ":"")+sub[1]+" • "+(TS_CLASSES[C]||{label:""}).label;
-  st.innerHTML=list.length?list.map((t,i)=>{const b=best[t.id];return `<div class="ts-test" style="--c:${sub[3]};animation-delay:${i*50}ms"><div class="em">${sub[2]}</div><div class="t"><b>${esc(t.chapter)}${b?`<span class="ts-badge">${b.score}/${b.total}</span>`:""}</b><small>${t.count} questions • ${durOf(t,t.count)} min</small></div><a class="ts-start" href="test-play.html?id=${q(t.id)}">${b?"Retake":"Start"}</a></div>`}).join(""):stateHtml("No tests yet","Tests for this section will be added soon.");
+  const paint=()=>{const f=($("tq")&&$("tq").value||"").trim().toLowerCase(),L=list.filter(t=>!f||t.chapter.toLowerCase().includes(f));$("tl").innerHTML=L.length?L.map((t,i)=>rowHtml(t,best,sub,i)).join(""):stateHtml(f?"No test found":"No tests yet",f?"Try a different word.":"Tests for this section will be added soon.")};
+  st.innerHTML=(list.length>2?`<input class="xt-in" id="tq" type="search" placeholder="Search tests…" aria-label="Search tests">`:"")+`<div id="tl"></div>`;paint();if($("tq"))$("tq").oninput=paint;
+}
+function rowHtml(t,best,sub,i){const b=best[t.id],on=window.tsBm&&tsBm.has(t.id);return `<div class="ts-test" style="--c:${sub[3]};animation-delay:${Math.min(i,12)*50}ms"><div class="em">${sub[2]}</div><div class="t"><b>${esc(t.chapter)}${b?`<span class="ts-badge">${b.score}/${b.total}</span>`:""}</b><small>${t.count} questions • ${durOf(t,t.count)} min</small></div><button type="button" class="xt-star ${on?"on":""}" data-bm="${esc(t.id)}" aria-label="Bookmark test" aria-pressed="${!!on}">${on?"★":"☆"}</button><a class="ts-start" href="test-play.html?id=${q(t.id)}">${b?"Retake":"Start"}</a></div>`}
+st.addEventListener("click",async e=>{const b=e.target.closest("[data-bm]");if(!b||!window.tsBm)return;const on=await tsBm.toggle(b.dataset.bm);b.classList.toggle("on",on);b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on);if(V==="bookmarks")bookmarkView()});
+/* search across all tests + bookmarks list */
+function searchView(){
+  $("ttl").textContent="Search tests";
+  st.innerHTML=`<input class="xt-in" id="gq" type="search" placeholder="Search every test by name…" autofocus aria-label="Search tests"><div id="gl"></div>`;
+  const run=()=>{const f=$("gq").value.trim().toLowerCase(),best=tsBest();$("gl").innerHTML=!f?stateHtml("Type to search","Find any test by its chapter name."):(()=>{const L=tests.filter(t=>t.chapter.toLowerCase().includes(f)).slice(0,40);return L.length?L.map((t,i)=>rowHtml(t,best,tsSubject(t.cls,t.subject),i)).join(""):stateHtml("No test found","Try a different word.")})()};
+  $("gq").oninput=run;run();
+}
+function bookmarkView(){
+  $("ttl").textContent="Bookmarked tests";const best=tsBest(),L=tests.filter(t=>tsBm.has(t.id));
+  st.innerHTML=L.length?L.map((t,i)=>rowHtml(t,best,tsSubject(t.cls,t.subject),i)).join(""):stateHtml("No bookmarks yet","Tap the ☆ next to a test to save it here.");
 }
 function subjectView(){ if(tsSubsOf(C,S).length&&!U)subCats(); else testList(); }
 function boardView(){
@@ -55,9 +68,9 @@ function boardView(){
   };
   testDb.ref("tsUsers").orderByChild("points").limitToLast(30).once("value").then(done).catch(()=>testDb.ref("tsUsers").once("value").then(done).catch(()=>{st.innerHTML=stateHtml("Could not load","Check your internet connection.",retryBtn())}));
 }
-function render(){ if(V==="board")boardView(); else if(C&&S&&TS_CLASSES[C])subjectView(); else if(C)classView(); else hub(); }
+function render(){ if(V==="search"&&window.tsBm)searchView(); else if(V==="bookmarks"&&window.tsBm)bookmarkView(); else if(V==="board")boardView(); else if(C&&S&&TS_CLASSES[C])subjectView(); else if(C)classView(); else hub(); }
 let loaded=false;
 const serP=SKData.testSeries(r=>{tsApplySeries(r);if(loaded&&V!=="board")render()}).then(r=>tsApplySeries(r)).catch(()=>{});
-Promise.race([serP,new Promise(r=>setTimeout(r,2500))]).then(()=>SKData.testMeta(d=>{tests=d;if(loaded&&V!=="board")render()})).then(d=>{tests=d;loaded=true;render()}).catch(()=>{tests=[];loaded=true;render()});
+Promise.race([serP,new Promise(r=>setTimeout(r,2500))]).then(()=>SKData.testMeta(d=>{tests=d;if(loaded&&V!=="board")render()})).then(d=>{tests=d;loaded=true;render();if(window.tsBm)tsBm.sync().then(()=>{if(V!=="board")render()})}).catch(()=>{tests=[];loaded=true;render()});
 });
 </script></body></html>

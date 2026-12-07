@@ -21,7 +21,6 @@ const ICONS={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
  enrolled:'<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="m9 10 2 2 4-4"/>',
  broadcast:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>',
- youtube:'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>',
  x:'<path d="M18 6 6 18M6 6l12 12"/>',
  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
@@ -46,7 +45,8 @@ const ICONS={
  check:'<path d="m5 12 5 5L20 7"/>',
  flag:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
- lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'
 };
 function icon(n,s){s=s||20;return `<svg class="svg-ico" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`}
 
@@ -57,7 +57,6 @@ function doLogout(){
   try{logoutSession()}finally{location.replace("signup.html")}
 }
 function openSocial(url){openExternal(url)}
-function openYouTube(){var u=(typeof YOUTUBE_URL==="string"?YOUTUBE_URL:"").trim();if(!/^https?:\/\//i.test(u)){toast("YouTube link will be added soon","error");return}openExternal(u)}
 async function openShare(){
   const url=await shareUrl();
   if(navigator.share&&!window.IN_TG){try{await navigator.share({title:"Swami Vivekanand Study Point",text:"Swami Vivekanand Study Point - Free Education Material",url})}catch(e){}}
@@ -99,7 +98,10 @@ window.fetch=function(i,o){
     if(api){crumb("api "+r.status+" "+u.replace(location.origin,"").split("?")[0]);if(r.status>=500)saveWebsiteError(new Error("API "+r.status+" "+u.split("?")[0]),"api","fetch")}
     return r;
   },e=>{
-    if(api&&navigator.onLine&&!_unloading&&document.visibilityState!=="hidden")saveWebsiteError(new Error("Network error: "+u.split("?")[0]+" ("+(e&&e.message)+")"),"api","fetch");
+    // Our own timeout (AbortController) / the background maintenance ping are NOT site errors -> never alert for them.
+    const aborted=!!e&&(e.name==="AbortError"||/aborted|signal/i.test(String(e.message||"")));
+    if(api){crumb("api FAIL "+(aborted?"timeout ":"")+u.replace(location.origin,"").split("?")[0])}
+    if(api&&!aborted&&!/\/api\/maint/.test(u)&&navigator.onLine&&!_unloading&&document.visibilityState!=="hidden")saveWebsiteError(new Error("Network error: "+u.split("?")[0]+" ("+(e&&e.message)+")"),"api","fetch");
     throw e;
   });
 };
@@ -191,8 +193,8 @@ function showAdminPopup(text,ts){
   document.getElementById("msgOpen").onclick=()=>nav("chat.html");
 }
 function initAdminMsgPopup(){
-  let tdb=null;try{tdb=db}catch(e){}
-  if(!tdb||!isLoggedIn()||/(chat|login|signup|control)\.html$/.test(location.pathname))return;
+  let tdb=null;try{tdb=testDb}catch(e){}
+  if(!tdb||!isLoggedIn()||/(chat|login|signup|ss)\.html$/.test(location.pathname))return;
   const base=tdb.ref("chats/"+getUserId()),st={};let t=null;
   const recompute=()=>{
     const unread=st.last_sender==="admin"&&!!st.last_timestamp&&(!st.user_read_until||st.last_timestamp>st.user_read_until);
@@ -268,5 +270,7 @@ function skJoinPopup(opts){
 
 /* ---- daily visit marker: every logged-in user page counts the user as "came today" (throttled, runs after first paint) ---- */
 document.addEventListener("DOMContentLoaded",()=>{
-  try{ if(isLoggedIn()&&!/(control|login|signup|error-handler)\.html$/.test(location.pathname)) idle(()=>registerUser().catch(()=>{}),2500); }catch(e){}
+  try{ if(isLoggedIn()&&!/(ss|login|signup|error-handler)\.html$/.test(location.pathname)) idle(()=>registerUser().catch(()=>{}),2500); }catch(e){}
+  // ask the browser not to wipe our storage (keeps the login saved for good)
+  try{ if(isLoggedIn()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); }catch(e){}
 });

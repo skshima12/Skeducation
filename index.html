@@ -1,31 +1,34 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Swami Vivekanand Study Point</title>
-<meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png?v=3"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://educationqpp-default-rtdb.firebaseio.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script></head>
-<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png?v=3" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png?v=3'"><span>Swami Vivekanand Study Point</span></div><button class="icon-btn menu-btn" onclick="openDrawer()">☰</button></header>
-<main class="content"><div class="hello" id="hello"></div><section class="banner"><div class="banner-track" id="bannerTrack"><div class="banner-slide skel"></div></div><div class="dots" id="bannerDots"></div></section>
-<div id="classSwitch"></div><div class="section-head"><h2>Courses</h2><a href="courses.html">All courses →</a></div><div class="course-row" id="courseRow"><div class="skel-row"><div class="skel"></div><div class="skel"></div></div></div>
+<meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sk-extra.css"><link rel="stylesheet" href="sk-home.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script><script defer src="sk-notify.js"></script><script defer src="sk-home.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span>Swami Vivekanand Study Point</span></div><button class="icon-btn menu-btn" onclick="openDrawer()">☰</button></header>
+<main class="content"><div class="hello" id="hello"></div><button type="button" id="skStrip" class="sk-strip" hidden></button><section class="banner"><div class="banner-track" id="bannerTrack"><div class="banner-slide skel"></div></div><div class="dots" id="bannerDots"></div></section>
+<div class="section-head"><h2>Courses</h2><a href="courses.html">All courses →</a></div><div class="course-row" id="courseRow"><div class="skel-row"><div class="skel"></div><div class="skel"></div></div></div>
 <div class="section-head"><h2>Quick Access</h2></div><div class="six-grid" id="quickGrid"></div>
-<div class="big-welcome">WELCOME TO SWAMI VIVEKANAND STUDY POINT<span>Free EDUCATION MATERIAL</span></div><div class="footer-credit"><b>Swami Vivekanand Study Point</b>Made By Arun Kumar and Satendra Kumar</div></main>
+<div class="big-welcome">WELCOME TO SK EDUCATION<span>Free EDUCATION MATERIAL</span></div><div class="footer-credit"><b>Swami Vivekanand Study Point</b>Made with ❤️ by Satendra Kumar</div></main>
 <nav class="bottom-nav"><button class="nav-item active" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div>
-<div class="drawer-back" id="drawerBack" onclick="if(event.target===this)closeDrawer()"><aside class="drawer"><div class="drawer-head"><img src="icons/logo-96.png?v=3" width="44" height="44" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png?v=3'"><div><h2>SWAMI VIVEKANAND STUDY POINT</h2><small>By RK Sir</small></div></div><button class="drawer-link ig-link" onclick="openSocialMenu()"><i data-icon="camera"></i><b>Instagram · RK Sir</b></button><div class="drawer-section">Account</div>
+<div class="drawer-back" id="drawerBack" onclick="if(event.target===this)closeDrawer()"><aside class="drawer"><div class="drawer-head"><img src="icons/logo-96.png" width="44" height="44" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><div><h2>SK EDUCATION</h2><small>by Satendra Kumar</small></div></div><div class="drawer-section">Account</div>
 <button class="drawer-link" onclick="closeDrawer()"><i data-icon="home"></i><b>Home</b></button><button class="drawer-link" onclick="nav('courses.html')"><i data-icon="grid"></i><b>All Courses</b></button><button class="drawer-link" onclick="nav('my-courses.html')"><i data-icon="enrolled"></i><b>Enrolled Courses</b></button><button class="drawer-link" onclick="nav('profile.html')"><i data-icon="settings"></i><b>Settings</b></button><button class="drawer-link" onclick="nav('chat.html')"><i data-icon="chat"></i><b>Chat (support)</b></button><button class="drawer-link" onclick="nav('profile.html#rate')"><i data-icon="star"></i><b>Rate</b></button><button class="drawer-link" onclick="openShare()"><i data-icon="share"></i><b>Share</b></button>
-<div class="drawer-section">More</div><button class="drawer-link" onclick="nav('test-series.html')"><i data-icon="test"></i><b>Test Series</b></button><button class="drawer-link" onclick="openYouTube()"><i data-icon="youtube"></i><b>YouTube</b></button>
+<div class="drawer-section">Mods &amp; Books</div><button class="drawer-link" onclick="nav('mod-apks.html')"><i data-icon="android"></i><b>Mod APKs</b></button><button class="drawer-link" onclick="nav('mod-websites.html')"><i data-icon="book"></i><b>BOOKS</b></button>
 <button class="drawer-link" style="color:var(--danger);margin-top:18px" onclick="doLogout()"><i data-icon="logout"></i><b>Logout</b></button></aside></div>
-<div class="install-banner" id="installBanner"><img src="icons/logo-96.png?v=3" width="40" height="40" alt=""><div class="grow"><b>Install Swami Vivekanand Study Point</b><small>An app-like experience on your home screen</small></div><button id="installBtn">Install</button><button class="x" id="installClose">×</button></div><div id="toast"></div>
+<div class="install-banner" id="installBanner"><img src="icons/logo-96.png" width="40" height="40" alt=""><div class="grow"><b>Install Swami Vivekanand Study Point</b><small>An app-like experience on your home screen</small></div><button id="installBtn">Install</button><button class="x" id="installClose">×</button></div><div id="toast"></div>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
 
 if(!requireApp())return;
 document.getElementById("hello").innerHTML=`Hello <b>${esc(getUserName())}</b> 👋 — <span class="pill">Class ${categoryLabel()}</span> board exam preparation`;
-mountClassSwitch(document.getElementById("classSwitch"));
 setupInstall();
 idle(function(){registerUser().catch(()=>{});watchBlocked()},2000);
 (function renderQuickGrid(){
   const T=(href,ic,t,sub,ext)=>`<a class="feature" href="${href}"${ext?' target="_blank" rel="noopener"':''}><div class="ico">${icon(ic,20)}</div><b>${t}</b><small>${sub}</small></a>`;
+  /* Test Series / Announcement carry live status (filled in by skHome.quickBadges, see sk-home.js) */
+  const L=(id,href,ic,t,sub)=>`<a class="feature" id="${id}" href="${href}"><div class="ico">${icon(ic,20)}</div><b>${t}</b><small>${sub}</small><i class="sk-qb" hidden>0</i></a>`;
   document.getElementById("quickGrid").innerHTML=
    T("courses.html","grid","All Courses","Browse everything")+
    T("my-courses.html","enrolled","Enrolled Courses","Your courses")+
-   T("test-series.html","test","Test Series","Practice & compete")+
-   `<a class="feature" href="#" onclick="openYouTube();return false"><div class="ico">${icon("youtube",20)}</div><b>YouTube</b><small>Watch our videos</small></a>`+
+   `<a class="feature" href="mod-websites.html"><div class="ico">${icon("book",20)}</div><b>BOOKS</b><small id="webCount">Study books</small></a>`+
+   L("qbTest","test-series.html","test","Test Series","All tests")+
+   L("qbAnn","announcements.html","bell","Announcement","Updates & notices")+
+   `<a class="feature" href="mod-apks.html"><div class="ico">${icon("android",20)}</div><b>Mod APKs</b><small id="apkCount">Apps & games</small></a>`+
    T(TELEGRAM_GROUP_10,"plane","Telegram Group","Notes & updates",true)+
    T("chat.html","chat","Support","Chat with admin");
 })();
@@ -57,6 +60,8 @@ idle(function(){registerUser().catch(()=>{});watchBlocked()},2000);
 })();
 
 /* ---- live counts on the Mod tiles ---- */
+SKData.modApks(d=>{const e=document.getElementById("apkCount");if(e&&d.length)e.textContent=d.length+" apps"}).catch(()=>{});
+SKData.modSites(d=>{const e=document.getElementById("webCount");if(e&&d.length)e.textContent=d.length+" books"}).catch(()=>{});
 
 /* ---- banners (cache first) ---- */
 const state={bi:0,timer:null,sig:""};
@@ -78,10 +83,10 @@ SKData.banners(d=>renderBanners(d)).then(d=>renderBanners(d)).catch(()=>renderBa
 
 /* ---- courses (cache first, then quiet refresh) ---- */
 const row=document.getElementById("courseRow");let autoT=null,rowSig="";
-function renderCourses(all){
-  const batches=batchesOfClass(all),keys=Object.keys(batches);
-  if(!keys.length){row.innerHTML=stateHtml("No courses yet","No course has been added for Class "+categoryLabel()+" yet.");return}
-  const sig=getCategory()+JSON.stringify(batches);if(sig===rowSig)return;rowSig=sig;
+function renderCourses(batches){
+  const keys=Object.keys(batches||{});
+  if(!keys.length){row.innerHTML=stateHtml("No courses yet","Please check again in a little while.");return}
+  const sig=JSON.stringify(batches);if(sig===rowSig)return;rowSig=sig;
   row.innerHTML=keys.map((id,i)=>{const b=batches[id];return `<a class="course-card" href="batch.html?batch=${encodeURIComponent(id)}"><img src="${esc(thumbOf(id,b))}" ${i<2?'fetchpriority="high"':'loading="lazy"'} decoding="async" width="240" height="135" alt="" onerror="this.onerror=null;this.src='${APP_LOGO}'"><div class="course-info"><h3>${esc(b.icon||"📚")} ${esc(b.name)}</h3><p>${esc(b.description||"Complete study material")}</p><span class="pill">📚 All Subjects</span></div></a>`}).join("");
   clearInterval(autoT);
   if(keys.length>2)autoT=setInterval(()=>{if(document.hidden)return;row.scrollBy({left:257,behavior:"smooth"});if(row.scrollLeft+row.clientWidth>=row.scrollWidth-5)row.scrollTo({left:0,behavior:"smooth"})},4500);
@@ -89,6 +94,12 @@ function renderCourses(all){
 loadThumbs(()=>{if(window.BATCHES){rowSig="";try{renderCourses(window.BATCHES)}catch(e){}}});
 loadBatches(b=>{try{renderCourses(b)}catch(e){console.error(e)}}).then(b=>{try{renderCourses(b);SKData.prefetch()}catch(e){console.error(e);row.innerHTML=stateHtml("Could not display courses",String(e&&e.message||e),retryBtn())}})
   .catch(e=>{row.innerHTML=stateHtml("Could not load courses","Check your internet connection.",retryBtn())});
+
+/* ---- notification bell, latest-announcement strip, live status of the Quick Access boxes ---- */
+setTimeout(function(){
+  try{skNotify.mount();skNotify.strip(document.getElementById("skStrip"))}catch(e){console.error(e)}
+  try{skHome.quickBadges()}catch(e){console.error(e)}
+},50);
 
 });
 </script></body></html>

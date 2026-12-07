@@ -1,11 +1,16 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Profile - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png?v=3"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://educationqpp-default-rtdb.firebaseio.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="config.js"></script><script defer src="nav.js"></script></head>
-<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png?v=3" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png?v=3'"><span>Profile</span></div><button class="icon-btn" type="button" aria-label="Back" onclick="nav('index.html')">←</button></header>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Profile - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sk-extra.css"><link rel="stylesheet" href="sk-home.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script><script defer src="sk-dash.js"></script><script defer src="sk-home.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span>Profile</span></div><button class="icon-btn" type="button" aria-label="Back" onclick="nav('index.html')">←</button></header>
 <main class="content pf">
 <section class="pf-hero"><div class="pf-av" id="pfAv">U</div><div class="pf-who"><h2 id="pName"></h2><small id="pLoginId"></small><span class="pf-chip" id="pClass"></span></div></section>
-<section class="pf-stats"><div><b id="stTests">0</b><small>Tests taken</small></div><div><b id="stAvg">0%</b><small>Average score</small></div><div><b id="stBest">0%</b><small>Best score</small></div></section>
-<div class="pf-tiles" id="pfTiles"></div>
-<section class="pf-card"><h3 class="pf-h">Settings</h3>
+<div class="section-head"><h2>My Statistics</h2></div><div class="sk-grid three" id="profGrid"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></div>
+<div class="section-head"><h2>My Performance</h2><a href="progress.html">Full progress →</a></div><div class="sk-grid" id="perfGrid"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></div>
+<div class="section-head"><h2>Recent Activity</h2></div><div class="xt-card" id="actList"><div class="skel" style="height:60px"></div></div>
+<div class="section-head"><h2>Subject-wise Test Series</h2><a href="test-series.html">All tests →</a></div><div class="sk-chips-row" id="tsRow"><div class="skel" style="height:72px"></div><div class="skel" style="height:72px"></div></div>
+<div class="section-head"><h2>My Courses</h2></div><div class="pf-tiles" id="pfTiles"></div>
+<section class="pf-card"><h3 class="pf-h">Theme Settings</h3>
   <div class="pf-row"><div class="pf-ic" id="icTheme"></div><div class="pf-t"><b>Dark mode</b><small>Switch between light and dark theme</small></div><button type="button" class="pf-switch" id="themeToggleBtn" role="switch" aria-checked="true" aria-label="Dark mode"><i></i></button></div>
+</section>
+<section class="pf-card"><h3 class="pf-h">Share</h3>
   <button type="button" class="pf-row pf-btn" id="shareBtn"><div class="pf-ic" id="icShare"></div><div class="pf-t"><b>Share Swami Vivekanand Study Point</b><small>Invite your friends</small></div><span class="pf-go">›</span></button>
 </section>
 <section class="pf-card" id="rate"><h3 class="pf-h">Rate Swami Vivekanand Study Point</h3>
@@ -20,7 +25,7 @@
   <div class="pf-links"><a href="chat.html" id="lkChat"><span class="pf-ic" id="icChat"></span>Support</a><a href="https://www.instagram.com/pr_r_kharwar/" target="_blank" rel="noopener" id="lkIg"><span class="pf-ic" id="icIg"></span>Instagram</a><a href="https://t.me/Unknownboy01112" target="_blank" rel="noopener" id="lkTg"><span class="pf-ic" id="icTg"></span>Telegram</a></div>
 </section>
 <button type="button" class="pf-logout" id="logoutBtn"></button>
-<div class="footer-credit"><b>Swami Vivekanand Study Point</b>Made with ❤️ by RK Sir</div>
+<div class="footer-credit"><b>Swami Vivekanand Study Point</b>Made with ❤️ by Satendra Kumar</div>
 </main>
 <nav class="bottom-nav"><button class="nav-item" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item active"><span>●</span>PROFILE</button></nav></div><div id="toast"></div>
 <script>
@@ -32,15 +37,22 @@ if(requireApp()){
  $("pfAv").textContent=[...name.trim()][0]?[...name.trim()][0].toUpperCase():"U";
  $("pLoginId").textContent="ID: "+(getUserLoginId()||"-");
  $("pClass").textContent="Class "+categoryLabel();
- // test stats (best scores are kept on this device)
- try{
-   const b=JSON.parse(localStorage.getItem("sk_ts_best")||"{}"),ids=Object.keys(b),pc=ids.map(k=>b[k].total?b[k].score/b[k].total*100:0);
-   $("stTests").textContent=ids.length;
-   $("stAvg").textContent=(ids.length?Math.round(pc.reduce((a,x)=>a+x,0)/ids.length):0)+"%";
-   $("stBest").textContent=(ids.length?Math.round(Math.max.apply(null,pc)):0)+"%";
- }catch(e){}
+ // ONE statistics load (skStats = sk-dash.js, the existing engine) feeds Statistics, Performance, Recent Activity and the subject test counts.
+ const $$=i=>document.getElementById(i);
+ const seriesReady=Promise.race([SKData.testSeries().then(r=>tsApplySeries(r)),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
+ const loadDash=()=>{
+   ["profGrid","perfGrid"].forEach(i=>$$(i).innerHTML='<div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div>');
+   $$("actList").innerHTML='<div class="skel" style="height:60px"></div>';
+   return Promise.all([skStats.load(),seriesReady]).then(([st])=>{
+     if(st.ok)Object.assign(st,skStats.compute(st)); // re-compute once custom classes/subjects are applied, so subject names are right
+     skHome.renderStats($$("perfGrid"),$$("profGrid"),$$("actList"),st);
+     skHome.renderSeries($$("tsRow"),st.ok&&st.metaKnown?st.metas:null);
+   }).catch(()=>skHome.renderStats($$("perfGrid"),$$("profGrid"),$$("actList"),{ok:false}));
+ };
+ loadDash();window.retryLoad=loadDash;
  const T=(href,ic,t,c)=>`<a class="pf-tile" href="${href}" style="--c:${c}"><span class="pf-ic">${icon(ic,22)}</span><b>${t}</b></a>`;
- $("pfTiles").innerHTML=T("my-courses.html","enrolled","My Courses","#5B7CFA")+T("test-series.html","test","Test Series","#8B5CF6")+T("chat.html","chat","Support","#34B47C")+T("courses.html","grid","All Courses","#F5A524");
+ $("pfTiles").innerHTML=T("my-courses.html","enrolled","My Courses","#5B7CFA")+T("test-series.html","test","Test Series","#8B5CF6")+T("chat.html","chat","Support","#34B47C")+T("courses.html","grid","All Courses","#F5A524")+T("progress.html","chart","My Progress","#EC4899")+T("announcements.html","bell","Announcements","#F97316");
+ if(window.skUnreadBadge)setTimeout(function(){var a=document.querySelector('a[href="announcements.html"]');if(a)skUnreadBadge(a)},300);
  $("icTheme").innerHTML=icon("moon",20);$("icShare").innerHTML=icon("share",20);$("icChat").innerHTML=icon("chat",18);$("icIg").innerHTML=icon("camera",18);$("icTg").innerHTML=icon("plane",18);
  $("logoutBtn").innerHTML=icon("logout",18)+" Logout";$("logoutBtn").onclick=()=>doLogout();
  $("shareBtn").onclick=()=>openShare();
@@ -61,7 +73,7 @@ if(requireApp()){
    if(!rating){toast("⭐ Please select a star rating first","error");return}
    const review=$("reviewText").value.trim();
    try{
-     await db.ref("ratings").push({userId:getUserId(),userName:getUserName(),stars:rating,review,timestamp:new Date().toISOString()});
+     await testDb.ref("ratings").push({userId:getUserId(),userName:getUserName(),stars:rating,review,timestamp:new Date().toISOString()});
      notifyTelegram("rating",{userName:getUserName(),stars:rating,review}).catch(()=>{});
      toast("✅ Thank you! Your rating has been submitted");
      e.target.reset();rating=0;paintStars(0);

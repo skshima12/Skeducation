@@ -5,13 +5,13 @@
   
   <title>Error Handler - Swami Vivekanand Study Point</title>
   <link rel="stylesheet" href="style.css">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="tg.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script src="data.js"></script><script src="config.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="/api/config"></script><script src="tg.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script src="data.js"></script><script src="config.js"></script>
   <script src="nav.js"></script>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand"><img src="icons/icon-512.png?v=3" alt="Swami Vivekanand Study Point"><span>Website Errors</span></div>
+      <div class="brand"><img src="icons/icon-512.png" alt="Swami Vivekanand Study Point"><span>Website Errors</span></div>
       <button type="button" class="icon-btn" onclick="history.back()">←</button>
     </header>
     <main class="content">
@@ -52,7 +52,7 @@
     async function ehDiag(){
       const rows=[];
       rows.push(["Internet",navigator.onLine?"✅ Online":"❌ Offline"]);
-      rows.push(["data.js",window.SKData&&typeof SKData.batches==="function"&&typeof SKData.testMeta==="function"?"✅ Latest (v"+SKData.VER+")":"❌ Old cached version — press 'Clear cache'"]);
+      rows.push(["data.js",window.SKData&&typeof SKData.modApks==="function"&&typeof SKData.testMeta==="function"?"✅ Latest (v"+SKData.VER+")":"❌ Old cached version — press 'Clear cache'"]);
       rows.push(["Firebase SDK",window.firebase?"✅ Loaded":"❌ Failed to load"]);
       try{const r=await fetch("/api/admin-verify",{cache:"no-store"});rows.push(["Server /api",r.status===401||r.ok?"✅ Working":"⚠️ HTTP "+r.status])}catch(e){rows.push(["Server /api","❌ Could not connect"])}
       const sw=navigator.serviceWorker&&await navigator.serviceWorker.getRegistrations().catch(()=>[]);rows.push(["Service Worker",sw&&sw.length?"✅ Active":"— No"]);

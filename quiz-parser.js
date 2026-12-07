@@ -450,7 +450,10 @@
   function escH(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function decEnt(s) { return s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, "&"); }
   function quizRich(src) {
-    var s = String(src == null ? "" : src), out = "", last = 0, m, stack = [];
+    // Imported question fields may themselves contain Word/PDF-exported <style> blocks.
+    // Drop their contents (not just the tags), otherwise CSS leaks into question text.
+    var s = String(src == null ? "" : src).replace(/<(style|script|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
+    var out = "", last = 0, m, stack = [];
     var re = /<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
     while ((m = re.exec(s))) {
       out += escH(decEnt(s.slice(last, m.index))); last = re.lastIndex;

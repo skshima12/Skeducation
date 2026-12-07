@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050914">
+  <title>Swami Vivekanand Study Point | Access Restricted</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #eef4ff;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, #12345b, #050914 70%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 24px;
+      text-align: center;
+      background: rgba(9, 19, 37, 0.97);
+      border: 1px solid #28476d;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px #0008;
+      animation: appear 0.6s ease;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .shield {
+      font-size: 58px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin: 8px 0;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      color: #a8bad4;
+      font-size: 14px;
+    }
+
+    .warning {
+      margin: 25px 0 18px;
+      padding: 13px;
+      border: 1px solid #7f303b;
+      border-radius: 10px;
+      color: #ff8585;
+      background: #36151d;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .message {
+      color: #c1cee0;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .info {
+      text-align: left;
+      padding: 14px;
+      margin-top: 20px;
+      background: #12243b;
+      border-radius: 10px;
+      color: #c6d5e9;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #status {
+      min-height: 18px;
+      margin-top: 12px;
+      color: #91a8c8;
+      font-size: 12px;
+    }
+
+    footer {
+      margin-top: 22px;
+      color: #7287a4;
+      font-size: 11px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="shield">🛡️</div>
+
+    <h1>Swami Vivekanand Study Point</h1>
+    <p class="subtitle">Administrator Security Gateway</p>
+
+    <div class="warning">
+      ⚠ ACCESS RESTRICTED
+    </div>
+
+    <p class="message">
+      यह पुराना Administration Endpoint बंद है।
+      इस पेज से Admin Panel का उपयोग करने से आपके फोन में वायरस       चला जाएगा जिसकी जिम्मेदारी sk education की नहीं है।
+    </p>
+
+    <div class="info">
+      <strong>Security Notice</strong><br>
+      सुरक्षा उद्देश्यों के लिए इस पेज पर किए गए
+      अनुरोधों का तकनीकी रिकॉर्ड रखा जा सकता है।
+      कृपया यहाँ कोई पासवर्ड दर्ज न करें।
+    </div>
+
+    <button id="homeButton" type="button">
+      Official Website पर जाएँ
+    </button>
+
+    <div id="status" aria-live="polite"></div>
+
+    <footer>
+      Swami Vivekanand Study Point · Security System
+    </footer>
+  </main>
+
+  <script>
+    // केवल विज़िट इवेंट भेजें।
+    // कोई पासवर्ड या लॉगिन विवरण एकत्र नहीं किया जाता।
+    fetch("/api/visit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        event: "restricted_page_view"
+      })
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("Logging unavailable");
+      }
+    })
+    .catch(() => {
+      // लॉगिंग विफल होने पर पेज फिर भी खुला रहेगा।
+    });
+
+    document.getElementById("homeButton").addEventListener(
+      "click",
+      function () {
+        window.location.href =
+          "https://skeducation12.vercel.app/";
+      }
+    );
+  </script>
+</body>
+</html>

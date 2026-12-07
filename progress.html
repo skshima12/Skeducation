@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>My Progress - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sk-extra.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="quiz-parser.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span>My Progress</span></div><button class="icon-btn" type="button" aria-label="Back" onclick="nav('profile.html')">←</button></header>
+<main class="content" id="stage"><div class="skel" style="height:120px"></div><div class="skel" style="height:90px;margin-top:12px"></div></main>
+<nav class="bottom-nav"><button class="nav-item" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div><div id="toast"></div>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+if(!requireApp())return;
+idle(watchBlocked,2000);
+
+const st=document.getElementById("stage"),$=i=>document.getElementById(i),uid=getUserId();
+let atts=[],metas=[],view="";
+const fmtD=ms=>new Date(ms).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"2-digit"});
+const pct=a=>a.score/a.total*100,r1=x=>Math.round(x*10)/10;
+const subName=(c,s)=>{try{return tsSubject(c,s)[1]}catch(e){return s||"Other"}};
+async function load(){
+  try{
+    const [snap,m]=await Promise.all([withTimeout(testDb.ref("testAttempts/"+uid).once("value"),12000),SKData.testMeta().catch(()=>[])]);
+    metas=m||[];const v=snap.val()||{};
+    atts=Object.keys(v).map(k=>Object.assign({id:k},v[k])).filter(a=>a&&a.total>0).sort((a,b)=>a.at-b.at);
+    try{await withTimeout(SKData.testSeries().then(r=>tsApplySeries(r)),4000)}catch(e){}
+    render();
+  }catch(e){st.innerHTML=stateHtml("Could not load your progress","Check your internet connection and try again.")}
+}
+function render(){
+  if(!atts.length){st.innerHTML=`<div class="ts-hero rise"><h2>My Progress</h2><p>Your results, subjects and weak topics appear here</p></div>`+stateHtml("No test results yet","Finish a test and your full history, graph and weak-topic analysis will show up here. (History is recorded from the moment this feature went live.)")+`<a class="primary" href="test-series.html" style="display:flex;justify-content:center;align-items:center;margin-top:12px">Start a test</a>`;return}
+  const n=atts.length,avg=r1(atts.reduce((a,x)=>a+pct(x),0)/n),best=r1(Math.max(...atts.map(pct))),C=atts.reduce((a,x)=>a+x.score,0),T=atts.reduce((a,x)=>a+x.total,0),acc=r1(C/T*100),done=new Set(atts.map(a=>a.testId)).size;
+  // subject-wise progress: distinct tests done / tests available in that subject
+  const subs={};atts.forEach(a=>{const k=a.cls+"|"+a.subject,o=subs[k]||(subs[k]={cls:a.cls,subject:a.subject,tests:new Set(),sum:0,n:0,best:0,C:0,T:0});o.tests.add(a.testId);o.sum+=pct(a);o.n++;o.best=Math.max(o.best,pct(a));o.C+=a.score;o.T+=a.total});
+  const avail=(c,s)=>metas.filter(t=>t.cls===c&&t.subject===s&&t.active!==false).length;
+  const subHtml=Object.values(subs).map(o=>{const av=Math.max(avail(o.cls,o.subject),o.tests.size),p=Math.round(o.tests.size/av*100);return `<div class="xt-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">${esc(subName(o.cls,o.subject))} <small style="color:var(--muted)">Class ${esc(o.cls)}</small></b><span style="font-size:12px;color:var(--muted)">${o.tests.size}/${av} tests</span></div><div class="xt-bar" style="margin:6px 0"><i style="width:${Math.max(3,p)}%"></i></div><small style="color:var(--muted)">Average ${r1(o.sum/o.n)}% · Best ${r1(o.best)}% · Accuracy ${r1(o.C/o.T*100)}%</small></div>`}).join("");
+  // weak topics: accuracy per sub-category (or per test when there is none), only with 5+ answered questions
+  const tp={};atts.forEach(a=>{const k=a.sub?a.cls+"|"+a.subject+"|s:"+a.sub:a.cls+"|"+a.subject+"|t:"+a.testId;const nm=a.sub?(tsSubName(a.cls,a.subject,a.sub)||a.sub):(a.test||"Test");const o=tp[k]||(tp[k]={nm,cls:a.cls,subject:a.subject,C:0,T:0});o.C+=a.score;o.T+=a.total});
+  const weak=Object.values(tp).filter(o=>o.T>=5).map(o=>Object.assign(o,{a:o.C/o.T*100})).filter(o=>o.a<70).sort((x,y)=>x.a-y.a).slice(0,5);
+  const weakHtml=weak.length?weak.map(o=>`<div class="xt-row"><div class="m"><b>${esc(o.nm)}</b><small>${esc(subName(o.cls,o.subject))} · ${o.C}/${o.T} questions correct</small></div><div style="text-align:right"><b style="color:${o.a<40?"#EF4444":"#F5A524"}">${Math.round(o.a)}%</b><br><a href="test-series.html?c=${encodeURIComponent(o.cls)}&s=${encodeURIComponent(o.subject)}" style="font-size:11.5px;color:var(--brand1)">Practice</a></div></div>`).join(""):`<div class="state" style="padding:14px"><b>No weak topics found</b>Topics with 5+ answered questions and below 70% accuracy appear here.</div>`;
+  const rec=atts.slice(-8).reverse().map(a=>`<div class="xt-row"><div class="m"><b>${esc(a.test)}</b><small>${fmtD(a.at)} · ${a.score}/${a.total}${a.time?" · "+fmtDur(a.time):""}</small></div><span class="xt-pill ${pct(a)>=60?"g":pct(a)>=40?"y":"r"}">${Math.round(pct(a))}%</span></div>`).join("");
+  st.innerHTML=`<div class="ts-hero rise"><h2>My Progress</h2><p>${esc(getUserName()||"")}</p></div>
+  <div class="xt-grid"><div class="xt-stat"><b>${n}</b><small>Attempts</small></div><div class="xt-stat"><b>${done}</b><small>Tests completed</small></div><div class="xt-stat"><b>${avg}%</b><small>Average score</small></div><div class="xt-stat"><b>${best}%</b><small>Best score</small></div><div class="xt-stat"><b>${acc}%</b><small>Accuracy</small></div></div>
+  <div class="xt-card"><h3>Performance graph</h3>${skLine(atts.map(a=>fmtD(a.at)),atts.map(pct))}<small style="color:var(--muted)">Each point is one attempt (score %).</small></div>
+  <div class="xt-card"><h3>Subject-wise progress</h3>${subHtml}</div>
+  <div class="xt-card"><h3>Weak topic analysis</h3>${weakHtml}</div>
+  <div class="xt-card"><h3>Recent activity</h3>${rec}</div>
+  <div class="xt-card"><h3>Wrong question review</h3><select class="xt-in" id="rvSel">${atts.slice().reverse().map(a=>`<option value="${esc(a.id)}">${esc(a.test)} · ${fmtD(a.at)} · ${a.score}/${a.total}</option>`).join("")}</select><div class="xt-quick" style="margin:0 0 8px"><button class="xt-btn p" id="rvGo">Show my mistakes</button></div><div id="rvOut"></div></div>
+  <div class="xt-card"><h3>Test history</h3><input class="xt-in" id="hq" placeholder="Search your tests" type="search"><div id="hl"></div></div>
+  <div class="xt-card xt-noprint"><h3>Personal performance report</h3><div class="xt-quick" style="margin:0"><button class="xt-btn p" id="pdfBtn">Download PDF / Print</button><button class="xt-btn" id="csvBtn">Download CSV</button></div></div>`;
+  const hist=()=>{const q=$("hq").value.trim().toLowerCase();$("hl").innerHTML=atts.slice().reverse().filter(a=>!q||(a.test||"").toLowerCase().includes(q)).slice(0,80).map(a=>`<div class="xt-row"><div class="m"><b>${esc(a.test)}</b><small>${esc(subName(a.cls,a.subject))} · ${fmtD(a.at)} · ✓${a.score} ✗${a.wrong} ○${a.skipped}</small></div><span class="xt-pill ${pct(a)>=60?"g":pct(a)>=40?"y":"r"}">${a.score}/${a.total}</span></div>`).join("")||'<div class="state" style="padding:14px">No match</div>'};
+  $("hq").oninput=hist;hist();
+  $("rvGo").onclick=review;
+  $("pdfBtn").onclick=()=>window.print();
+  $("csvBtn").onclick=()=>{const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',head=["Test","Class","Subject","Date","Score","Total","Percentage","Correct","Wrong","Skipped","Time (s)"],rows=atts.slice().reverse().map(a=>[a.test,a.cls,subName(a.cls,a.subject),new Date(a.at).toISOString().slice(0,10),a.score,a.total,r1(pct(a)),a.score,a.wrong,a.skipped,a.time||""]);const blob=new Blob(["\uFEFF"+[head,...rows].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}),l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download="my_sk_education_report.csv";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},3000)};
+}
+async function review(){
+  const a=atts.find(x=>x.id===$("rvSel").value),out=$("rvOut");if(!a)return;out.innerHTML='<div class="skel" style="height:80px"></div>';
+  try{
+    const raw=await SKData.testQs(a.testId),Q=(Array.isArray(raw)?raw:Object.values(raw||{})).filter(x=>x&&x.q&&x.o);
+    if(!Array.isArray(a.order)||!Array.isArray(a.ans)||a.order.length!==Q.length){out.innerHTML='<div class="xt-note">This test was edited after you attempted it, so your old answers can no longer be matched to its questions.</div>';return}
+    const miss=[];a.order.forEach((qi,k)=>{const q=Q[qi],ch=a.ans[k];if(ch!==Number(q.a))miss.push({n:k+1,q,ch})});
+    out.innerHTML=miss.length?miss.map(m=>`<div class="xt-row" style="display:block"><b style="font-size:13px">Q${m.n}. ${quizRich(m.q.q)}</b><div style="font-size:12.5px;margin-top:6px"><span class="xt-pill ${m.ch<0?"y":"r"}">${m.ch<0?"Skipped":"Your answer"}</span> ${m.ch<0?"":quizRich(m.q.o[m.ch])}</div><div style="font-size:12.5px;margin-top:4px"><span class="xt-pill g">Correct</span> ${quizRich(m.q.o[Number(m.q.a)]||"")}</div>${m.q.e?`<div style="font-size:12px;color:var(--muted);margin-top:4px">${quizRich(m.q.e)}</div>`:""}</div>`).join(""):'<div class="state" style="padding:14px"><b>No mistakes 🎉</b>You answered everything correctly in this attempt.</div>';
+  }catch(e){out.innerHTML='<div class="state" style="padding:14px">Could not load the questions.</div>'}
+}
+load();
+
+});
+</script></body></html>

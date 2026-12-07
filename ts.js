@@ -1,7 +1,7 @@
 /* Swami Vivekanand Study Point — Test Series shared helpers (subjects, best scores, leaderboard UI, count-up, confetti) */
 const TS_CLASSES = {
   "10": { label: "Class 10th", tag: "Bihar Board • Matric", grad: "linear-gradient(135deg,#5B7CFA,#8B5CF6)", subjects: [
-    ["science", "Science", "🔬", "#34B47C"], ["social-science", "Social Science", "🌍", "#06B6D4"],
+    ["science", "Science", "🔬", "#34B47C"], ["sst", "Social Science", "🌍", "#F5A524"],
     ["hindi", "Hindi", "📖", "#EC4899"], ["sanskrit", "Sanskrit", "🕉️", "#F97316"], ["math", "Math", "📐", "#06B6D4"]] },
   "12": { label: "Class 12th", tag: "Bihar Board • Intermediate", grad: "linear-gradient(135deg,#F97316,#EC4899)", subjects: [
     ["hindi", "Hindi", "📖", "#EC4899"], ["english", "English", "🔤", "#8B5CF6"], ["math", "Math", "📐", "#06B6D4"],
@@ -19,6 +19,13 @@ function tsApplySeries(map) {
     const base = TS_CLASSES[k] || {}, col = /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : null;
     let raw = s.subjects; if (raw && !Array.isArray(raw)) raw = Object.values(raw);
     const subs = Array.isArray(raw) ? raw.filter(x => x && x.key && x.name).map(x => [String(x.key), String(x.name), x.emoji || "📝", /^#[0-9a-f]{6}$/i.test(x.color || "") ? x.color : "#5B7CFA", tsParseSubs(x.subs)]) : (base.subjects || []);
+    /* Class 10 migration: saved series may still hold Physics/Chemistry/Biology -> replace with Science + Social Science (other subjects & their subcategories kept) */
+    if (k === "10" && Array.isArray(raw)) {
+      const keep = subs.filter(x => !/^(physics|chemistry|biology)$/.test(x[0]) && x[0] !== "science" && x[0] !== "sst");
+      const sci = subs.find(x => x[0] === "science") || ["science", "Science", "🔬", "#34B47C", []];
+      const sst = subs.find(x => x[0] === "sst") || ["sst", "Social Science", "🌍", "#F5A524", []];
+      subs.length = 0; subs.push(sci, sst); keep.forEach(x => subs.push(x));
+    }
     delete TS_CLASSES[k];
     TS_CLASSES[k] = { label: s.label || base.label || k, tag: s.tag != null ? s.tag : (base.tag || ""), grad: col ? tsGrad(col) : (base.grad || tsGrad("#5B7CFA")), emoji: s.emoji || base.emoji || "", custom: !TS_BUILTIN[k], subjects: subs };
   });
@@ -35,7 +42,9 @@ function durOf(meta, n) {
   const d = Math.round(+meta.duration); if (d > 0) return Math.min(600, d);
   n = Math.max(1, n || meta.count || 1); return Math.max(5, n);
 }
-function tsSubject(cls, key) { const c = TS_CLASSES[cls]; return c && c.subjects.find(s => s[0] === key) || [key, key, "📝", "#5B7CFA"]; }
+/* Class 10: old Physics / Chemistry / Biology tests now live under Science */
+function tsSubKey(cls, key) { return String(cls) === "10" && /^(physics|chemistry|biology)$/.test(key) ? "science" : key; }
+function tsSubject(cls, key) { key = tsSubKey(cls, key); const c = TS_CLASSES[cls]; return c && c.subjects.find(s => s[0] === key) || [key, key, "📝", "#5B7CFA"]; }
 function tsBest() { try { return JSON.parse(localStorage.getItem("sk_ts_best") || "{}"); } catch (e) { return {}; } }
 function tsSaveBest(id, score, total, time) {
   const b = tsBest(), p = b[id];
@@ -72,4 +81,4 @@ function confetti(cv) {
 }
 
 /* leaderboard identity = the logged-in account (same on every device), not the random device id */
-function tsUid() { return accountKey(localStorage.getItem("sk_login_id") || getUserId()); }
+function tsUid() { return getUserId(); }

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Announcements - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sk-extra.css"><link rel="stylesheet" href="sk-home.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="quiz-parser.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script><script defer src="sk-notify.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span>Announcements</span></div><button class="icon-btn" type="button" aria-label="Back" onclick="nav('index.html')">←</button></header>
+<main class="content" id="stage"><div class="skel" style="height:120px"></div><div class="skel" style="height:90px;margin-top:12px"></div></main>
+<nav class="bottom-nav"><button class="nav-item" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item" onclick="nav('my-courses.html')"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div><div id="toast"></div>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+if(!requireApp())return;
+idle(watchBlocked,2000);
+
+const st=document.getElementById("stage"),N=skNotify;let f="all";
+function draw(){
+  const items=N.items.filter(i=>f==="all"||(f==="unread"&&!i.read)||i.type===f),tab=(k,l)=>`<button type="button" class="${f===k?"on":""}" data-f="${k}">${l}</button>`;
+  st.innerHTML=`<div class="ts-hero rise"><h2>Notifications</h2><p>${N.unread} unread · ${N.items.length} in history</p></div><div class="sk-tabs">${tab("all","All")}${tab("unread","Unread")}${tab("auto","Test Series")}${tab("announcement","Announcements")}${tab("special","Special")}</div><div class="xt-quick"><button class="xt-btn" id="allRead"${N.unread?"":" disabled"}>Mark all as read</button></div>`+(items.length?items.map(N.card).join(""):stateHtml("Nothing here","New announcements and messages from Swami Vivekanand Study Point will appear here."));
+}
+st.onclick=e=>{
+  const t=e.target.closest("[data-f]");if(t){f=t.dataset.f;return draw()}
+  if(e.target.closest("#allRead")){N.markAll().then(draw);return}
+  const c=e.target.closest("[data-id]");if(c)N.open(c.dataset.id);
+};
+N.on(()=>{if(!document.getElementById("skNotifSheet"))draw()});
+N.load().then(r=>{if(!r.ok){st.innerHTML=stateHtml("Could not load notifications",skErr(r.error));return}draw();const q=new URLSearchParams(location.search).get("n");if(q)N.open(q)});
+});
+</script></body></html>

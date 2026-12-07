@@ -1,40 +1,13 @@
-SK Education v1.7
+Swami Vivekanand Study Point - Student Site
 
-1. Deploy all files (Vercel, project root).
-2. Vercel Environment Variables:
-   ADMIN_PASSWORD      (REQUIRED) strong admin password - sirf server par rehta hai
-   ADMIN_SECRET        (optional) random lambi string
-   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   chat / admin alerts wala bot
-   ERROR_BOT_TOKEN, ERROR_CHAT_ID         (optional) website errors ke liye ALAG bot. Na do to upar wala bot use hota hai.
-   IMGBB_API_KEY, SITE_URL
-   Deploy ke baad error-handler.html > "Telegram test" dabakar alert check karein.
-3. Firebase testing-5ce76 > Realtime Database:
-   - settings/adminPassword DELETE karein (purana password public tha).
-   - Rules mein public read: modApks, modSites, testMeta, testQs, testBoard, tsUsers, settings/joinPopup.
-   - Users ko write chahiye: testBoard, tsUsers (score save). Admin browser se testMeta/testQs/modApks/modSites/settings likhta hai.
-   - Leaderboard fast banane ke liye: "testBoard": {"$t": {".indexOn": ["score"]}}, "tsUsers": {".indexOn": ["points"]}
-4. Test Series JSON (Admin > Test Series > "Sample JSON" download karein):
-   [ {"question":"...", "options":["A","B","C","D"], "answer":"B", "explanation":"optional"} ]
-   answer: letter (A-F), option ka text, ya number. Upload se pehle preview mein sahi answer check karein.
-5. Mod APK: file ko Drive / Mediafire / GitHub Releases / Telegram par rakhkar link admin mein daalein.
-6. Telegram Mini App: @BotFather -> /newapp -> https://YOUR-DOMAIN/index.html ; admin: ?startapp=admin
-
-7. v2.0 Bulk add:
-   - Admin > Test Series > "Bulk add" (multi-select files) ya Termux se: python tools/bulk_upload.py <folder> --cls 10 --subject physics  (guide: tools/TERMUX.txt)
-   - Dono admin browser jaisi hi Firebase rules (testMeta / testQs write) use karte hain.
-
-8. v2.1 Firebase rules (Realtime DB, testing-5ce76): "testReports" aur "testSeries" par bhi wahi rule lagayein jo "testMeta" par hai
-   (testReports: koi bhi user push kar sake; testSeries: sirf admin ke liye likhna ho to admin ko token se likhwayein).
-9. Admin ka naya address: /control.html  (Telegram: ?startapp=admin). Lamba password rakhein — server par 5 galat try ke baad 15 min lock + Telegram alert pehle se hai.
-
-10. v2.3 DATABASE SHIFT (simaji hata, naya educationqpp):
-   a) Firebase Console > educationqpp > Realtime Database > Create database (agar pehle nahi bana). Rules wahi lagayein jo testing-5ce76 mein hain (README v2.3 dekhein).
-   b) Purana data copy karein:  python tools/migrate_db.py        (dry-run, kuch nahi likhta)
-                                python tools/migrate_db.py --go   (asli copy)
-      - simaji-ff970 se: batches, pdfs, ... sab
-      - testing-5ce76 se: users, accounts, chats, banners, ratings, enrollments, settings, modApks, modSites ... (test series NAHI)
-      - read/write block ho to --secret-old / --secret-new dein, ya Firebase Console > Export JSON / Import JSON se karein.
-   c) Deploy karein. Test series (testSeries/testMeta/testQs/testBoard/tsUsers/testReports) testing-5ce76 mein hi rahegi.
-   d) Maintenance flag ab educationqpp ke settings/maintenance se aata hai.
-
-11. v2.5 ONE DATABASE: test series bhi educationqpp mein. Admin > Settings > "Move test series" se purana data ek baar copy karein, aur educationqpp ke Firebase rules mein testSeries/testMeta/testQs/testBoard/tsUsers/testReports wale rules testing-5ce76 jaise lagayein (README v2.5 dekhein).
+1. GitHub par push karein, Vercel me import karein (project root = ye folder).
+2. .env ke saare values Vercel > Settings > Environment Variables me daalein
+   (ya: ./vercel-env-import.sh). Firebase web config pehle se bhari hui hai (educationqpp).
+   Zaroori: FIREBASE_SERVICE_ACCOUNT (service account JSON).
+3. Firebase Console (educationqpp):
+   - Authentication > Sign-in method > Email/Password ON.
+   - Realtime Database rules: public read band rakhein. Admin panel browser se
+     testMeta/testQs/testSeries/settings/banners likhta hai (auth.token.admin == true wale ko write do).
+4. Test Series JSON: [{"question":"...","options":["A","B","C","D"],"answer":"B","explanation":"optional"}]
+5. Is version me Community aur AI NAHI hai. Admin panel alag project hai (../admin).
+6. Support chat (chat.html) student <-> admin ke liye chalu hai.
