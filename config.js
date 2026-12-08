@@ -72,6 +72,15 @@ const DEFAULT_BATCHES = {
 
 const CATEGORIES = {science:"Science",math:"Mathematics",hindi:"Hindi",sanskrit:"Sanskrit",sst:"Social Studies"};
 const CATEGORY_ICONS = {science:"🔬",math:"📐",hindi:"📝",sanskrit:"🕉️",sst:"🌍"};
+// Categories (with subcategories) of a course: the ones the admin created (batch.cats), otherwise the old fixed subjects above.
+function catsOf(b){
+  if(b&&(b.catsCustom===true||(b.cats&&typeof b.cats==="object"&&Object.keys(b.cats).length))){
+    const o=b.cats&&!Array.isArray(b.cats)?b.cats:{},byOrder=(p,q)=>(p.order-q.order)||String(p.name).localeCompare(String(q.name));
+    return Object.keys(o).filter(k=>o[k]&&o[k].name).map(k=>{const v=o[k],s=v.subs&&!Array.isArray(v.subs)?v.subs:{};
+      return {id:k,name:v.name,icon:v.icon||"📖",order:v.order||0,subs:Object.keys(s).filter(x=>s[x]&&s[x].name).map(x=>({id:x,name:s[x].name,order:s[x].order||0})).sort(byOrder)}}).sort(byOrder);
+  }
+  return Object.keys(CATEGORIES).map(k=>({id:k,name:CATEGORIES[k],icon:CATEGORY_ICONS[k]||"📖",order:0,subs:[]}));
+}
 
 const TELEGRAM_GROUP_10 = TELEGRAM_GROUP;
 function getCategory(){ return "10"; }
@@ -275,7 +284,7 @@ function _maint(){return fetch("/api/maint",{cache:"no-store"}).then(r=>r.json()
 function loadMaintenance(){return _maint().then(j=>({enabled:!!j.enabled,reason:j.reason||""})).catch(()=>({enabled:false}));}
 function saveEnrollment(batchId,batch,kind){
   const uid=getUserId(),now=new Date().toISOString(),cat=getCategory()||"10";
-  return withTimeout(testDb.ref(`enrollments/${uid}/${cat}_${batchId}`).set({batchId,category:cat,name:batch.name,icon:batch.icon,image:batch.image,type:kind||"enroll",status:"enrolled",createdAt:now}));
+  return withTimeout(testDb.ref(`enrollments/${uid}/${cat}_${batchId}`).set({batchId,category:cat,name:batch.name||"Course",icon:batch.icon||null,image:batch.image||null,type:kind||"enroll",status:"enrolled",createdAt:now}));
 }
 function shareUrl(){return _maint().then(j=>j.domain||location.origin).catch(()=>location.origin);}
 

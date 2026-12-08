@@ -6,12 +6,14 @@ document.addEventListener("DOMContentLoaded",function(){
 if(!requireApp())return;
 idle(watchBlocked,2000);
 const id=new URLSearchParams(location.search).get("batch")||"1",cat=getCategory()||"10",$=x=>document.getElementById(x);
-let batch=null,isEnr=false;
+let batch=null,isEnr=false,lastCounts=null;
 function renderCats(counts){
-  $("cats").innerHTML=Object.entries(CATEGORIES).map(([k,v])=>{
-    const c=counts&&counts[k]||{pdf:0,video:0,dpp:0};
+  lastCounts=counts;
+  const list=catsOf(batch||(window.BATCHES&&window.BATCHES[id]));
+  $("cats").innerHTML=list.length?list.map(k=>{
+    const c=counts&&counts[k.id]||{pdf:0,video:0,dpp:0};
     const sub=counts?`📄 ${c.pdf} · 🎥 ${c.video} · 📝 ${c.dpp}`:"…";
-    return `<a class="subj" href="subcategory.html?batch=${encodeURIComponent(id)}&cat=${k}"><span class="s-ico">${CATEGORY_ICONS[k]}</span><span class="s-txt"><b>${esc(v)}</b><small>${sub}</small></span><span class="chev">›</span></a>`}).join("");
+    return `<a class="subj" href="subcategory.html?batch=${encodeURIComponent(id)}&cat=${encodeURIComponent(k.id)}"><span class="s-ico">${esc(k.icon)}</span><span class="s-txt"><b>${esc(k.name)}</b><small>${sub}</small></span><span class="chev">›</span></a>`}).join(""):stateHtml("No subjects yet","New material will be added soon.");
 }
 renderCats(null);
 function setEnrolled(v){
@@ -22,7 +24,7 @@ function setEnrolled(v){
 function paint(batches){
   const b=batches[id];
   if(!b){$("name").textContent="Course not found";$("desc").textContent="This course may have been removed.";$("enroll").style.display="none";$("status").textContent="";return}
-  batch=b;
+  batch=b;renderCats(lastCounts);
   $("title").textContent=b.name;document.title=b.name+" - Swami Vivekanand Study Point";
   $("name").textContent=(b.icon||"📚")+" "+b.name;$("desc").textContent=b.description||"";
   const u=thumbOf(id,b);if($("banner").getAttribute("src")!==u)$("banner").src=u;

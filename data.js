@@ -5,7 +5,7 @@
 (function () {
   var DB_COURSES = "courses"; // data is fetched from /api/data (server) - no database address in the browser
   var DB_SITE = "site";
-  var VER = "11"; // bump to invalidate every user's cache
+  var VER = "12"; // bump to invalidate every user's cache
   var TTL = { batches: 5 * 60e3, pdfs: 5 * 60e3, banners: 10 * 60e3, thumbs: 5 * 60e3, modApks: 3 * 60e3, modSites: 3 * 60e3, testMeta: 2 * 60e3, testSeries: 2 * 60e3, joinPopup: 10 * 60e3 };
   var inflight = {}, mem = {};
 
@@ -82,7 +82,7 @@
 
   var slimPdf = function (x) {
     return { b: String(x.batch_id), c: x.category_id || "", a: x.access || "free", t: x.type || "pdf",
-      ti: x.title || "", d: x.description || "", f: x.file_path || "", th: x.thumbnail || "" };
+      ti: x.title || "", d: x.description || "", f: x.file_path || "", th: x.thumbnail || "", s: x.subcategory_id || "" };
   };
 
   /* object -> array of {id,...} (only active), pinned first, then newest */

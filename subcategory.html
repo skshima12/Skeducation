@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Subject - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script></head>
-<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span id="title">Subject</span></div><button class="icon-btn" onclick="history.back()">←</button></header><main class="content"><div class="kind-tabs" id="kindTabs"><button type="button" class="kind-tab active" data-k="pdf">📄 PDF<small>0</small></button><button type="button" class="kind-tab" data-k="video">🎥 Video<small>0</small></button><button type="button" class="kind-tab" data-k="dpp">📝 DPP<small>0</small></button></div>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Subject - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><style>.sub-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.sub-chips::-webkit-scrollbar{display:none}.sub-chip{flex:none;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}.sub-chip small{opacity:.6;margin-left:5px;font-weight:500}.sub-chip.active{background:var(--brand-grad);color:#fff;border-color:transparent}.m-th{width:96px;height:54px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--surface2)}.m-th img{width:100%;height:100%;object-fit:cover;display:block}</style></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span id="title">Subject</span></div><button class="icon-btn" onclick="history.back()">←</button></header><main class="content"><div class="sub-chips" id="subTabs" hidden></div><div class="kind-tabs" id="kindTabs"><button type="button" class="kind-tab active" data-k="pdf">📄 PDF<small>0</small></button><button type="button" class="kind-tab" data-k="video">🎥 Video<small>0</small></button><button type="button" class="kind-tab" data-k="dpp">📝 DPP<small>0</small></button></div>
 <input class="search" id="q" type="search" placeholder="Search..." autocomplete="off" style="margin-bottom:12px">
 <div class="mat-list" id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="more"></div></main><nav class="bottom-nav"><button class="nav-item" onclick="nav('index.html')"><span>⌂</span>HOME</button><button class="nav-item active"><span>▣</span>MY COURSES</button><button type="button" class="nav-item" onclick="nav('test-series.html')"><span>✎</span>TEST SERIES</button><button class="nav-item" onclick="nav('chat.html')"><span>💬</span>CHAT</button><button class="nav-item" onclick="nav('profile.html')"><span>●</span>PROFILE</button></nav></div><div id="toast"></div>
 <script>
@@ -8,22 +8,36 @@ if(!requireApp())return;
 idle(watchBlocked,2000);
 const params=new URLSearchParams(location.search),batchId=params.get("batch")||"1",catId=params.get("cat")||"";
 document.getElementById("title").textContent=(CATEGORY_ICONS[catId]||"📖")+" "+(CATEGORIES[catId]||"Subject");
-let all=[],kind="pdf",q="",loaded=false,shown=30,picked=false,t=null;
+let all=[],kind="pdf",q="",loaded=false,shown=30,picked=false,t=null,sub="",subs=[];
+const safeUrl=u=>/^https?:\/\//i.test(String(u||""))?u:"#";
+function setTitle(){const c=catsOf(window.BATCHES&&window.BATCHES[batchId]).find(x=>x.id===catId);subs=c?c.subs:[];document.getElementById("title").textContent=(c?c.icon:(CATEGORY_ICONS[catId]||"📖"))+" "+(c?c.name:(CATEGORIES[catId]||"Subject"))}
 const el=document.getElementById("list"),more=document.getElementById("more");
+function inSub(x){return !sub||(sub==="__root"?!x.s:x.s===sub)}
 function render(){
   if(!loaded)return;
-  const cnt={pdf:0,video:0,dpp:0};all.forEach(x=>cnt[matKind(x)]++);
+  const tabs=document.getElementById("subTabs");
+  if(sub&&sub!=="__root"&&!subs.some(x=>x.id===sub))sub="";
+  if(subs.length){
+    const n={};let root=0;all.forEach(x=>{if(x.s)n[x.s]=(n[x.s]||0)+1;else root++});
+    tabs.hidden=false;
+    tabs.innerHTML=`<button type="button" class="sub-chip${!sub?" active":""}" data-s="">All<small>${all.length}</small></button>`+(root?`<button type="button" class="sub-chip${sub==="__root"?" active":""}" data-s="__root">General<small>${root}</small></button>`:"")+subs.map(x=>`<button type="button" class="sub-chip${sub===x.id?" active":""}" data-s="${esc(x.id)}">${esc(x.name)}<small>${n[x.id]||0}</small></button>`).join("");
+  }else{tabs.hidden=true;tabs.innerHTML="";sub=""}
+  const scope=all.filter(inSub);
+  const cnt={pdf:0,video:0,dpp:0};scope.forEach(x=>cnt[matKind(x)]++);
   if(!picked&&!cnt[kind]){const f=["pdf","video","dpp"].find(k=>cnt[k]);if(f)kind=f}
   document.querySelectorAll(".kind-tab").forEach(b=>{b.classList.toggle("active",b.dataset.k===kind);b.querySelector("small").textContent=cnt[b.dataset.k]});
   const K=KINDS[kind];
-  const rows=all.filter(x=>matKind(x)===kind&&(!q||((x.ti||"")+" "+(x.d||"")).toLowerCase().includes(q)));
-  el.innerHTML=rows.slice(0,shown).map(x=>`<div class="mat"><div class="m-ico">${K.ico}</div><div class="m-txt"><h3>${esc(x.ti||"Untitled")}</h3>${x.d?`<p>${esc(x.d)}</p>`:""}${x.a==="paid"?'<span class="paid">💎 Paid</span>':""}</div><a class="primary go" href="${esc(x.f)}" target="_blank" rel="noopener">${K.btn}</a></div>`).join("")||stateHtml("No "+K.label+" available yet",q?"No results for this search.":"New material will be added soon.");
+  const rows=scope.filter(x=>matKind(x)===kind&&(!q||((x.ti||"")+" "+(x.d||"")).toLowerCase().includes(q)));
+  el.innerHTML=rows.slice(0,shown).map(x=>`<div class="mat">${x.th&&/^https:\/\//i.test(x.th)?`<div class="m-th"><img src="${esc(x.th)}" loading="lazy" decoding="async" alt="" onerror="this.parentNode.className='m-ico';this.parentNode.textContent='${K.ico}'"></div>`:`<div class="m-ico">${K.ico}</div>`}<div class="m-txt"><h3>${esc(x.ti||"Untitled")}</h3>${x.d?`<p>${esc(x.d)}</p>`:""}${x.a==="paid"?'<span class="paid">💎 Paid</span>':""}</div><a class="primary go" href="${esc(safeUrl(x.f))}" target="_blank" rel="noopener noreferrer">${K.btn}</a></div>`).join("")||stateHtml("No "+K.label+" available yet",q?"No results for this search.":"New material will be added soon.");
   more.innerHTML=rows.length>shown?`<div class="state"><button type="button" class="secondary" id="moreBtn">Show more (${rows.length-shown})</button></div>`:"";
 }
+document.getElementById("subTabs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;sub=b.dataset.s;picked=false;shown=30;render()});
 more.addEventListener("click",e=>{if(e.target.id==="moreBtn"){shown+=30;render()}});
 document.querySelectorAll(".kind-tab").forEach(b=>b.onclick=()=>{picked=true;kind=b.dataset.k;shown=30;render()});
 document.getElementById("q").addEventListener("input",e=>{clearTimeout(t);t=setTimeout(()=>{q=e.target.value.trim().toLowerCase();shown=30;render()},150)});
 function take(rows){all=rows.filter(x=>x.b===String(batchId)&&x.c===catId);loaded=true;render()}
+setTitle();
+loadBatches(()=>{setTitle();render()}).then(()=>{setTitle();render()}).catch(()=>{});
 SKData.pdfs(take).then(take).catch(()=>{el.innerHTML=stateHtml("Could not load materials","Check your internet connection.",retryBtn())});
 
 });
