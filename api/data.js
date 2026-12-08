@@ -10,7 +10,7 @@ const OK = {
   courses: { batches: 1, pdfs: 1 },
   site: { banners: 1, modApks: 1, modSites: 1, testMeta: 1, testSeries: 1, 'settings/courseThumbs': 1, 'settings/joinPopup': 1, testQs: 1 }
 };
-const PDF_KEEP = ['batch_id', 'category_id', 'access', 'type', 'title', 'description', 'file_path', 'thumbnail'];
+const PDF_KEEP = ['batch_id', 'category_id', 'access', 'type', 'title', 'description', 'file_path', 'thumbnail', 'subcategory_id'];
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
