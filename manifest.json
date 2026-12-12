@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Swami Vivekanand Study Point",
+  "name": "Swami Vivekananda Study Point",
   "short_name": "SV Study Point",
-  "description": "Swami Vivekanand Study Point - Your Study + Support Platform",
+  "description": "Swami Vivekananda Study Point - Your Study + Support Platform",
   "start_url": "index.html",
   "scope": ".",
   "display": "standalone",

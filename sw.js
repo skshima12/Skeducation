@@ -1,12 +1,12 @@
-/* Swami Vivekanand Study Point service worker — v7 (fast)
+/* Swami Vivekananda Study Point service worker — v7 (fast)
    - HTML: network first but only waits 2.5s, then falls back to cache (no more long white screens)
    - CSS/JS/icons: instant from cache, refreshed in the background (stale-while-revalidate)
    - Firebase SDK (gstatic, versioned): cache-first
    - Firebase REST data + /api: never touched here (data.js has its own cache) */
-const CACHE = "sk-education-v32";
+const CACHE = "svsp-student-v1";
 const CORE = [
   "./", "index.html", "login.html", "signup.html", "courses.html", "my-courses.html", "profile.html", "chat.html", "mod-apks.html", "mod-websites.html", "site-view.html", "test-series.html", "test-play.html", "quiz-parser.js", "ts.js",
-  "style.css", "sk-extra.css", "sk-extra.js", "sk-home.css", "sk-home.js", "sk-notify.js", "sk-dash.js", "announcements.html", "progress.html", "data.js", "config.js", "nav.js", "tg.js", "manifest.json",
+  "style.css", "sk-extra.css", "sk-extra.js", "sk-home.css", "sk-home.js", "sk-notify.js", "announcements.html", "data.js", "config.js", "nav.js", "tg.js", "manifest.json",
   "icons/icon-192.png", "icons/logo-96.png"
 ];
 
@@ -14,7 +14,7 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("svsp-student-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 function offlinePage() {

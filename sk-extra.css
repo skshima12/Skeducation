@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point - styles for My Progress, Community, Announcements, bookmarks and test search. Uses the existing theme variables. */
+/* Swami Vivekananda Study Point - styles for My Progress, Community, Announcements, bookmarks and test search. Uses the existing theme variables. */
 .xt-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
 .xt-card h3{margin:0 0 10px;font-size:14px}
 .xt-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-bottom:12px}

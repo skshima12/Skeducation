@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point - shared helpers for the new pages (authenticated API calls, bookmarks, small SVG chart, unread badge) */
+/* Swami Vivekananda Study Point - shared helpers for the new pages (authenticated API calls, bookmarks, small SVG chart, unread badge) */
 (function () {
   window.skApi = async function (path, body) {
     try {

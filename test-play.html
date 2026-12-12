@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="quiz-parser.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script></head>
-<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK"><span id="ttl">Test</span></div><button class="icon-btn" onclick="leave()">←</button></header>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test - Swami Vivekananda Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="quiz-parser.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script></head>
+<body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SVSP"><span id="ttl">Test</span></div><button class="icon-btn" onclick="leave()">←</button></header>
 <main class="content" id="stage" style="padding-bottom:30px"><div class="skel" style="height:240px"></div></main></div><div id="toast"></div>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
@@ -27,18 +27,25 @@ Promise.all([SKData.testMeta(),SKData.testQs(id).then(v=>({val:()=>v})),SKData.t
 }).catch(()=>fail("Could not load the test. Check your internet connection."));
 function fail(m){st.innerHTML=stateHtml(m,"",'<a class="primary" href="test-series.html" style="display:inline-flex;margin-top:12px;width:auto;padding:10px 22px;align-items:center">Test Series</a>')}
 
-/* ---------- last attempt (kept on this device so the answers can be reviewed later) ---------- */
-const lastKey=()=>"sk_ts_last:"+id;
-function saveLast(){try{localStorage.setItem(lastKey(),JSON.stringify({o:A.qs.map(q=>q.i),a:A.qs.map((_,k)=>A.ans[k]===undefined?-1:A.ans[k]),t:R.time,n:Q.length,at:Date.now()}))}catch(e){}}
-function loadLast(){try{const d=JSON.parse(localStorage.getItem(lastKey())||"null");if(!d||d.n!==Q.length||!Array.isArray(d.o)||d.o.some(i=>!Q[i]))return null;return d}catch(e){return null}}
-function score(){
-  const n=A.qs.length;let c=0,w=0;A.qs.forEach((q,k)=>{if(A.ans[k]===undefined)return;A.ans[k]===q.a?c++:w++});
-  return{c,w,s:n-c-w,n,pct:Math.round(c/n*100)};
+/* ---------- last attempt (only its ID is saved locally) ---------- */
+const lastKey=()=>"svsp_test_last:"+me+":"+id;
+function saveLast(attemptId){try{localStorage.setItem(lastKey(),attemptId)}catch(e){}}
+function loadLast(){try{const d=localStorage.getItem(lastKey());return /^[A-Za-z0-9_-]{8,40}$/.test(d||"")?d:null}catch(e){return null}}
+function displayResult(sv,old){
+  if(!sv||!sv.ok||!sv.result)return false;
+  const qs=Array.isArray(sv.review)?sv.review:[];
+  const ans=Array.isArray(sv.answers)?sv.answers:[];
+  if(qs.length!==sv.result.n||ans.length!==qs.length)return false;
+  A={qs,ans:ans.map(x=>x<0?undefined:x)};
+  R=Object.assign({},sv.result,old?{rankHtml:"gone",shown:1,old:1}:{});
+  return true;
 }
-function viewLast(){
-  const d=loadLast();if(!d)return;
-  A={qs:d.o.map(i=>{const q=Q[i];return{i,q:q.q,o:q.o.slice(),a:q.a,e:q.e||""}}),ans:d.a.map(x=>x<0?undefined:x)};
-  R=Object.assign(score(),{time:d.t||0,rankHtml:"gone",shown:1,old:1});resultView();
+async function viewLast(){
+  const attemptId=loadLast();if(!attemptId)return;
+  const button=$("lastBtn");button.disabled=true;
+  const sv=await skApi("/api/attempt",{action:"review",testId:id,attemptId});
+  if(displayResult(sv,true))resultView();
+  else{button.disabled=false;toast("The saved result could not be loaded.","error")}
 }
 
 /* ---------- intro (instructions are in Hindi, italic) ---------- */
@@ -83,7 +90,7 @@ function countdown(){
   (function t(){ if(n===0){o.innerHTML="<span>GO!</span>";setTimeout(()=>{o.remove();begin()},650);return}o.innerHTML="<span>"+n+"</span>";n--;setTimeout(t,800) })();
 }
 function begin(){
-  A={qs:shuffle(Q.map((q,i)=>i)).map(i=>{const q=Q[i];return{i,q:q.q,o:q.o.slice(),a:q.a,e:q.e||""}}),ans:[],mark:[],i:0};
+  A={qs:shuffle(Q.map((q,i)=>i)).map(i=>{const q=Q[i];return{i,q:q.q,o:q.o.slice()}}),ans:[],mark:[],i:0};
   A.total=DUR*60;A.left=A.total;A.t0=Date.now();active=true;
   clearInterval(timer);timer=setInterval(tick,1000);quiz();
 }
@@ -139,7 +146,7 @@ function reportQ(q){
       try{
         const token=window.skToken?await window.skToken():"";
         if(!token)throw new Error("Please sign in again");
-        const payload={testId:id,qi:q.i,q:String(q.q).slice(0,300),opts:q.o.map(x=>String(x).slice(0,200)),a:q.a,type,note:type==="other"?note.value.trim().slice(0,300):"",name:getUserName()||me,
+        const payload={testId:id,qi:q.i,q:String(q.q).slice(0,300),opts:q.o.map(x=>String(x).slice(0,200)),type,note:type==="other"?note.value.trim().slice(0,300):"",name:getUserName()||me,
           test:String(meta.chapter||"").slice(0,90),cls:meta.cls,clsLabel:(TS_CLASSES[meta.cls]||{}).label||"",subject:meta.subject,subjectLabel:tsSubject(meta.cls,meta.subject)[1],sub:meta.sub||"",subLabel:meta.sub?tsSubName(meta.cls,meta.subject,meta.sub):""};
         const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>{if(ctl)ctl.abort()},15000);
         let response;
@@ -159,25 +166,28 @@ async function finish(){
   if(!active)return;active=false;clearInterval(timer);
   document.querySelectorAll(".modal-back.dlg").forEach(x=>x.remove());
   const time=Math.round((Date.now()-A.t0)/1000);
-  R=Object.assign(score(),{time,attemptId:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)});
-  tsSaveBest(id,R.c,R.n,time);saveLast();resultView();save();
+  const attemptId="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  const body={testId:id,attemptId,order:A.qs.map(q=>q.i),ans:A.qs.map((_,k)=>A.ans[k]===undefined?-1:A.ans[k]),time};
+  await save(body);
 }
-async function save(){
+let saving=false;
+async function save(body){
+  if(saving)return;
+  saving=true;
+  st.innerHTML=stateHtml("Submitting your test","Your answers are being checked.");
+  const sv=await skApi("/api/attempt",body);
+  saving=false;
+  if(!displayResult(sv,false)){
+    st.innerHTML=stateHtml("Could not save the result","Your answers are still here. Tap Retry to submit them again.",'<button type="button" class="primary" id="retrySubmit">Retry</button>');
+    $("retrySubmit").onclick=()=>save(body);
+    return;
+  }
+  tsSaveBest(id,R.c,R.n,R.time);saveLast(body.attemptId);resultView();
   try{
-    /* The server re-scores the test from the stored answer key and saves history + leaderboard (cannot be faked from the browser).
-       Only if the server is unreachable (network / 5xx) do we fall back to the old direct write. */
-    let sv=null;
-    try{sv=await skApi("/api/attempt",{testId:id,attemptId:R.attemptId,order:A.qs.map(q=>q.i),ans:A.qs.map((_,k)=>A.ans[k]===undefined?-1:A.ans[k]),time:R.time})}catch(e){}
-    if(sv&&sv.ok){const x=sv.result;if(x.c!==R.c||x.w!==R.w){R.c=x.c;R.w=x.w;R.s=x.s;R.pct=x.pct}}
-    else if(!sv||sv.status===0||sv.status>=500){
-      const name=getUserName()||me,ref=testDb.ref("testBoard/"+id+"/"+me),prev=(await ref.once("value")).val();
-      if(!prev||R.c>prev.score||(R.c===prev.score&&R.time<prev.time))await ref.set({name,score:R.c,total:R.n,pct:R.pct,time:R.time,at:Date.now()});
-      if(!prev||R.c>prev.score)await testDb.ref("tsUsers/"+me).transaction(u=>{u=u||{points:0,tests:0};u.name=name;u.points=(u.points||0)+R.c-(prev?prev.score:0);u.tests=(u.tests||0)+(prev?0:1);u.at=Date.now();return u});
-    }else throw new Error("save-rejected");
     const box=$("rankBox");
     if(box){const s=await testDb.ref("testBoard/"+id).orderByChild("score").limitToLast(100).once("value"),rows=[];s.forEach(x=>{const v=x.val();if(v)rows.push({uid:x.key,score:v.score,time:v.time||0})});rows.sort((a,b)=>b.score-a.score||a.time-b.time);const r=rows.findIndex(x=>x.uid===me)+1;
       if(r){R.rankHtml=`<div class="t">${r===1?"🥇":r===2?"🥈":r===3?"🥉":"🏅"}</div><div>Your rank <b>#${r}</b><br><small style="color:var(--muted)">out of ${rows.length} students</small></div>`;if($("rankBox"))$("rankBox").innerHTML=R.rankHtml}else{R.rankHtml="gone";box.remove()}}
-  }catch(e){R.rankHtml='<div class="t">⚠️</div><div style="color:var(--muted);font-size:12px">Your score could not be saved to the leaderboard.</div>';const box=$("rankBox");if(box)box.innerHTML=R.rankHtml}
+  }catch(e){R.rankHtml='<div class="t">⚠️</div><div style="color:var(--muted);font-size:12px">Rank is not available right now.</div>';const box=$("rankBox");if(box)box.innerHTML=R.rankHtml}
 }
 const kindOf=k=>A.ans[k]===undefined?"s":A.ans[k]===A.qs[k].a?"g":"r";
 function resultView(tab,flt,focus){

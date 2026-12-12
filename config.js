@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point configuration  —  NO secrets in this file.
+/* Swami Vivekananda Study Point configuration  —  NO secrets in this file.
    The Firebase web config comes from Vercel Environment Variables through /api/config (only this site's own pages can read it).
    Courses/PDFs live in a second database that the browser never touches: the server (/api/data) reads it for signed-in users. */
 const firebaseConfig = window.__SK_CONFIG || {};
@@ -57,18 +57,8 @@ document.addEventListener("DOMContentLoaded", initFirebase);
 
 const APP_LOGO = "icons/icon-192.png";
 const LOGO_SM = "icons/logo-96.png";
-const INSTAGRAM_URL = "https://www.instagram.com/pr_r_kharwar/";
-const TELEGRAM_URL = "https://t.me/Unknownboy01112";
-const WHATSAPP_NUMBER = "919153417231";
-const WHATSAPP_TEXT = "HELLO SIR";
-const WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb8HmPi8V0tqX1Ojz61U";
-const TELEGRAM_GROUP = "https://t.me/disha_online_classes_free_pdf";
 
-const DEFAULT_BATCHES = {
-  "1": {name:"Khazana Batch",access:"free",icon:"🏆",image:"https://i.ibb.co/7tJkXSRJ/IMG-20260820-221756-560.jpg",description:"Morning Batch - Complete Study Material"},
-  "2": {name:"Disha Online Classes",access:"free",icon:"🌟",image:"https://i.ibb.co/pBGDQq8m/1771220242-10th-batch.webp",description:"Evening Batch - Expert Guidance"},
-  "3": {name:"Target Board",access:"free",icon:"🎯",image:"https://i.ibb.co/KcDw1wwN/IMG-20260820-222646-987.jpg",description:"Weekend Batch - Board Exam Preparation"}
-};
+const DEFAULT_BATCHES = {};
 
 const CATEGORIES = {science:"Science",math:"Mathematics",hindi:"Hindi",sanskrit:"Sanskrit",sst:"Social Studies"};
 const CATEGORY_ICONS = {science:"🔬",math:"📐",hindi:"📝",sanskrit:"🕉️",sst:"🌍"};
@@ -82,7 +72,6 @@ function catsOf(b){
   return Object.keys(CATEGORIES).map(k=>({id:k,name:CATEGORIES[k],icon:CATEGORY_ICONS[k]||"📖",order:0,subs:[]}));
 }
 
-const TELEGRAM_GROUP_10 = TELEGRAM_GROUP;
 function getCategory(){ return "10"; }
 function setCategory(){ /* Class 12th removed — only 10th is available now */ }
 function categoryLabel(){ return "10th"; }
@@ -153,7 +142,7 @@ async function checkPassword(pw,acc){
   if(acc&&acc.algo==="pbkdf2-sha256"&&acc.salt)return{ok:safeEq(await pbkdf2(pw,acc.salt,acc.iter||PW_ITER),acc.passwordHash),legacy:false};
   return{ok:safeEq(await hashPassword(pw),acc&&acc.passwordHash),legacy:true};
 }
-const COMMON_PW=["123456","1234567","12345678","123456789","password","qwerty","111111","000000","abc123","iloveyou","123123","password1","skeducation"];
+const COMMON_PW=["123456","1234567","12345678","123456789","password","qwerty","111111","000000","abc123","iloveyou","123123","password1","svspstudent"];
 /* User ID: anything is allowed (letters, digits, symbols, any language) except spaces. 4-24 characters. */
 function idIssue(id){
   id=String(id==null?"":id);
@@ -278,7 +267,7 @@ function loadBatches(onUpdate){
   // Cache first (instant), fresh data in background. onUpdate(data) fires only if data changed.
   return SKData.batches(function(d,fromCache){ window.BATCHES=d; if(!fromCache&&onUpdate)onUpdate(d); })
     .then(function(d){window.BATCHES=d;return d})
-    .catch(function(err){console.warn("Courses unavailable, using defaults:",err);window.BATCHES=DEFAULT_BATCHES;return DEFAULT_BATCHES});
+    .catch(function(err){console.warn("Courses unavailable:",err);window.BATCHES=DEFAULT_BATCHES;return DEFAULT_BATCHES});
 }
 function _maint(){return fetch("/api/maint",{cache:"no-store"}).then(r=>r.json())}
 function loadMaintenance(){return _maint().then(j=>({enabled:!!j.enabled,reason:j.reason||""})).catch(()=>({enabled:false}));}

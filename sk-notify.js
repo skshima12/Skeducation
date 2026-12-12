@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point - notification bell, panel, detail view (automatic test announcements, announcements, special messages).
+/* Swami Vivekananda Study Point - notification bell, panel, detail view (automatic test announcements, announcements, special messages).
    Data comes from /api/notifications (server decides who may see what). Needs config.js + sk-extra.js (skApi). */
 (function () {
   const E = (s) => (typeof esc === 'function' ? esc(s) : String(s == null ? '' : s));

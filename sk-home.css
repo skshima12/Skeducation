@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point - home dashboard, notification bell/panel, community chat. Blue + black + white, uses the existing theme variables. */
+/* Swami Vivekananda Study Point - home dashboard, notification bell/panel, community chat. Blue + black + white, uses the existing theme variables. */
 .sk-bell{position:relative;margin-left:auto;margin-right:8px}.topbar .sk-bell+.menu-btn{margin-left:0}
 .sk-bellbadge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#EF4444;color:#fff;font:700 10px/17px system-ui;text-align:center;padding:0 4px;font-style:normal}
 .sk-strip,.sk-comm{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:var(--radius);padding:12px;margin:0 0 14px;cursor:pointer;font:inherit}
