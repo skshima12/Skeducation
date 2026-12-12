@@ -16,7 +16,7 @@ const PDF_KEEP = ['batch_id', 'category_id', 'access', 'type', 'title', 'descrip
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).json({ ok: false });
-  if (!guard(req, res, { name: 'data', limit: +process.env.SVSP_RATE_DATA || 300 })) return;
+  if (!guard(req, res, { name: 'data', limit: +process.env.RATE_DATA || 300 })) return;
   const s = String((req.query && req.query.s) || 'site'), p = String((req.query && req.query.p) || '');
   if (!OK[s] || !OK[s][p]) return res.status(400).json({ ok: false, error: 'bad_path' });
   let path = p;

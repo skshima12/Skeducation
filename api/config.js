@@ -6,7 +6,7 @@ import { firebaseWebConfig } from './_lib/svsp-firebase.js';
 export default function handler(req, res) {
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  if (!guard(req, res, { name: 'config', limit: +process.env.SVSP_RATE_DATA || 120, allowNav: false })) return;
+  if (!guard(req, res, { name: 'config', limit: +process.env.RATE_DATA || 120, allowNav: false })) return;
   let refHost = '';
   try { refHost = new URL(req.headers.referer || '').host; } catch (e) {}
   if (refHost !== (req.headers.host || '')) return res.status(403).send('// Access Denied');

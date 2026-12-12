@@ -4,8 +4,8 @@ import crypto from "node:crypto";
 const TTL_MS = 8 * 60 * 60 * 1000; // admin session = 8 hours
 
 function secret() {
-  const pw = process.env.SVSP_ADMIN_PASSWORD || "";
-  return process.env.SVSP_ADMIN_SECRET || crypto.createHash("sha256").update("sk-admin|" + pw).digest("hex");
+  const pw = process.env.ADMIN_PASSWORD || "";
+  return process.env.ADMIN_SECRET || crypto.createHash("sha256").update("sk-admin|" + pw).digest("hex");
 }
 const b64u = (b) => Buffer.from(b).toString("base64url");
 const sign = (data) => crypto.createHmac("sha256", secret()).update(data).digest("base64url");
@@ -22,7 +22,7 @@ export function issueToken() {
 }
 export function verifyToken(token) {
   try {
-    if (!process.env.SVSP_ADMIN_PASSWORD || !token) return false;
+    if (!process.env.ADMIN_PASSWORD || !token) return false;
     const [body, sig] = String(token).split(".");
     if (!body || !sig || !safeEqual(sig, sign(body))) return false;
     const { exp } = JSON.parse(Buffer.from(body, "base64url").toString());

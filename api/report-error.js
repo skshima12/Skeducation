@@ -15,8 +15,8 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "POST" && !guard(req, res, { name: "err", limit: 20 })) return;
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
-  const token = process.env.SVSP_ERROR_BOT_TOKEN || process.env.SVSP_TELEGRAM_BOT_TOKEN;
-  const chat = process.env.SVSP_ERROR_CHAT_ID || process.env.SVSP_TELEGRAM_CHAT_ID;
+  const token = process.env.ERROR_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.ERROR_CHAT_ID || process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return res.status(503).json({ ok: false, error: "Bot env missing (ERROR_BOT_TOKEN/ERROR_CHAT_ID)" });
 
   const ip = String(req.headers["x-forwarded-for"] || "?").split(",")[0].trim(), now = Date.now();

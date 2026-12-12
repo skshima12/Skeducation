@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   if (!guard(req, res, { name: 'tg', limit: 20 })) return;
-  const token = process.env.SVSP_TELEGRAM_BOT_TOKEN, chat = process.env.SVSP_TELEGRAM_CHAT_ID;
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return res.status(503).json({ ok: false, error: 'Telegram env missing' });
   const u = await verifyIdToken(req);
   if (!u) return res.status(401).json({ ok: false, error: 'login_required' });

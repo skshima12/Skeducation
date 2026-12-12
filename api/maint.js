@@ -5,7 +5,7 @@ let cache = { t: 0, v: null };
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).json({ ok: false });
-  if (!guard(req, res, { name: 'maint', limit: +process.env.SVSP_RATE_MAINT || 600 })) return;
+  if (!guard(req, res, { name: 'maint', limit: +process.env.RATE_MAINT || 600 })) return;
   try {
     if (!cache.v || Date.now() - cache.t > 10000) {
       const [m, d, nt] = await Promise.all([dbGet('settings/maintenance'), dbGet('settings/domain'), dbGet('settings/globalNotice')]);
