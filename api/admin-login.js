@@ -7,7 +7,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function alertTelegram(text) {
   try {
-    const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
+    const t = process.env.SVSP_TELEGRAM_BOT_TOKEN, c = process.env.SVSP_TELEGRAM_CHAT_ID;
     if (!t || !c) return;
     await fetch(`https://api.telegram.org/bot${t}/sendMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -19,7 +19,7 @@ async function alertTelegram(text) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
-  if (!process.env.ADMIN_PASSWORD)
+  if (!process.env.SVSP_ADMIN_PASSWORD)
     return res.status(503).json({ ok: false, error: "Server par ADMIN_PASSWORD set nahi hai (Vercel > Settings > Environment Variables)." });
 
   const ip = clientIp(req), now = Date.now();
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   const pw = String((body && body.password) || "").slice(0, 200);
 
-  if (pw && safeEqual(pw, process.env.ADMIN_PASSWORD)) {
+  if (pw && safeEqual(pw, process.env.SVSP_ADMIN_PASSWORD)) {
     fails.delete(ip);
     const { token, exp } = issueToken();
     return res.status(200).json({ ok: true, token, exp });
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   st.n += 1;
   if (st.n >= MAX) {
     st.until = now + LOCK_MS; st.n = 0;
-    alertTelegram(`⚠️ Swami Vivekanand Study Point admin login: ${MAX} galat password try (IP ${ip}). 15 min ke liye lock.`);
+    alertTelegram(`⚠️ Swami Vivekananda Study Point admin login: ${MAX} galat password try (IP ${ip}). 15 min ke liye lock.`);
   }
   fails.set(ip, st);
   if (fails.size > 500) for (const [k, v] of fails) if (v.until < now && v.n === 0) fails.delete(k);

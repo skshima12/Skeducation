@@ -3,6 +3,7 @@
 //   - the same student reporting the same question for the same reason again -> rejected as duplicate
 //   - another student's open report on the same question -> saved, and counted on the first one (dupCount)
 import { guard } from './_lib/bot.js';
+import { normQs } from './_lib/quiz.js';
 import { authUser, dbGet, dbPush, dbPatch, body, clean, tg, logApiError } from './_lib/fb.js';
 
 const TYPES = new Set(['wrong_question', 'wrong_option', 'formatting', 'other']);
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
     const meta = await dbGet('testMeta/' + testId); if (!meta || meta.active === false) return res.status(404).json({ ok: false, error: 'test_not_found' });
     const qi = Number(b.qi); if (!Number.isInteger(qi) || qi < 0 || qi >= Math.min(Number(meta.count) || 500, 500)) return res.status(400).json({ ok: false, error: 'bad_question' });
     const rawQs = await dbGet('testQs/' + testId);
-    const questions = (Array.isArray(rawQs) ? rawQs : Object.values(rawQs || {})).filter((x) => x && x.q && Array.isArray(x.o));
+    const questions = normQs(rawQs);
     const actual = questions[qi]; if (!actual) return res.status(400).json({ ok: false, error: 'question_not_found' });
     const note = type === 'other' ? clean(b.note, 300) : ''; if (type === 'other' && !note) return res.status(400).json({ ok: false, error: 'note_required' });
     const existing = (await dbGet('testReports/' + testId)) || {};
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
     const saved = await dbPush('testReports/' + testId, report), rid = saved && saved.name;
     if (same.length) await dbPatch('testReports/' + testId + '/' + same[0][0], { dupCount: (same[0][1].dupCount || 0) + 1 }).catch(() => {});
     await dbPush('testReports/' + testId + '/' + rid + '/history', { at: Date.now(), status: 'pending', by: 'student', note: 'Report submitted' }).catch(() => {});
-    tg('⚠️ Swami Vivekanand Study Point • Question report\n\n📝 ' + report.test + ' · Q' + (qi + 1) + '\n🏷 ' + LABEL[type] + (note ? '\n💭 ' + note : '') + '\n👤 ' + report.name + (same.length ? '\n🔁 Same question already reported ' + (same.length) + '×' : '') + '\n🆔 ' + testId + '#' + (qi + 1)).catch(() => {});
+    tg('⚠️ Swami Vivekananda Study Point • Question report\n\n📝 ' + report.test + ' · Q' + (qi + 1) + '\n🏷 ' + LABEL[type] + (note ? '\n💭 ' + note : '') + '\n👤 ' + report.name + (same.length ? '\n🔁 Same question already reported ' + (same.length) + '×' : '') + '\n🆔 ' + testId + '#' + (qi + 1)).catch(() => {});
     return res.status(200).json({ ok: true, id: rid, duplicateOfOther: same.length > 0 });
   } catch (e) { await logApiError('test-report', e); return res.status(502).json({ ok: false, error: 'report_save_failed' }); }
 }

@@ -15,8 +15,8 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "POST" && !guard(req, res, { name: "err", limit: 20 })) return;
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
-  const token = process.env.ERROR_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
-  const chat = process.env.ERROR_CHAT_ID || process.env.TELEGRAM_CHAT_ID;
+  const token = process.env.SVSP_ERROR_BOT_TOKEN || process.env.SVSP_TELEGRAM_BOT_TOKEN;
+  const chat = process.env.SVSP_ERROR_CHAT_ID || process.env.SVSP_TELEGRAM_CHAT_ID;
   if (!token || !chat) return res.status(503).json({ ok: false, error: "Bot env missing (ERROR_BOT_TOKEN/ERROR_CHAT_ID)" });
 
   const ip = String(req.headers["x-forwarded-for"] || "?").split(",")[0].trim(), now = Date.now();
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   const trail = Array.isArray(b.crumbs) ? b.crumbs.slice(-8).map(x => "  › " + s(x, 90)).join("\n") : "";
   const stack = s(b.stack, 700).split("\n").slice(0, 5).join("\n");
   const text = [
-    b.type === "test" ? "🧪 Swami Vivekanand Study Point • TEST ALERT" : "🚨 Swami Vivekanand Study Point • Website Error",
+    b.type === "test" ? "🧪 Swami Vivekananda Study Point • TEST ALERT" : "🚨 Swami Vivekananda Study Point • Website Error",
     `⏰ ${when}`,
     `📄 ${s(b.page, 120)}`,
     `👤 ${s(b.userName || "Guest", 60)}`,

@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     const ip = String(h['x-vercel-forwarded-for'] || h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || 'unavailable').trim().slice(0, 80);
     const ev = { type: 'restricted_page_view', time: new Date().toISOString(), ip, userAgent: String(h['user-agent'] || 'unknown').slice(0, 300) };
     try { await dbPush('legacy_admin_visits', ev); } catch (e) {}
-    await tg('⚠️ Swami Vivekanand Study Point: Restricted URL visited\nTime: ' + ev.time + '\nIP: ' + ev.ip + '\nBrowser: ' + ev.userAgent);
+    await tg('⚠️ Swami Vivekananda Study Point: Restricted URL visited\nTime: ' + ev.time + '\nIP: ' + ev.ip + '\nBrowser: ' + ev.userAgent);
     return res.status(200).json({ ok: true });
   } catch (e) { return res.status(500).json({ ok: false }); }
 }

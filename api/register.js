@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     let mail = false;
     const origin = 'https://' + String(req.headers.host || '');
     try { mail = await sendWelcome({ to: u.email, name, origin }); if (mail) await dbPatch('accounts/' + u.uid, { welcomeSent: true }); } catch (e) { console.error('welcome mail failed', e && e.message); }
-    await tg('📚 Swami Vivekanand Study Point\n\n🆕 New signup\n👤 ' + name + '\n📧 ' + u.email);
+    await tg('📚 Swami Vivekananda Study Point\n\n🆕 New signup\n👤 ' + name + '\n📧 ' + u.email);
     return res.status(200).json({ ok: true, mail });
   } catch (e) { return res.status(502).json({ ok: false, error: 'server' }); }
 }
