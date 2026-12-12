@@ -8,7 +8,7 @@ const tok = {};
 async function accessToken(src) {
   const t = tok[src];
   if (t && Date.now() < t.exp - 60000) return t.v;
-  const sa = serviceAccountConfig(), now = Math.floor(Date.now() / 1000);
+  const sa = serviceAccountConfig(src), now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const body = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
   const sig = b64u(crypto.createSign('RSA-SHA256').update(head + '.' + body).sign(String(sa.private_key).replace(/\\n/g, '\n')));
@@ -19,7 +19,7 @@ async function accessToken(src) {
   return tok[src].v;
 }
 async function call(src, method, path, body, qs) {
-  const base = databaseUrl();
+  const base = databaseUrl(src);
   const r = await fetch(base + '/' + path + '.json' + (qs ? '?' + qs : ''), { method, headers: { Authorization: 'Bearer ' + await accessToken(src), 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!r.ok) throw new Error('db ' + src + ' ' + r.status);
   return r.json();
@@ -66,7 +66,7 @@ export async function allowedUid(uid) {
 
 // Telegram alert (env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)
 export async function tg(text) {
-  const t = process.env.SVSP_TELEGRAM_BOT_TOKEN, c = process.env.SVSP_TELEGRAM_CHAT_ID;
+  const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
   if (!t || !c) return false;
   try {
     const r = await fetch('https://api.telegram.org/bot' + t + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c, text: String(text).slice(0, 3500) }) });

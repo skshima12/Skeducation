@@ -3,10 +3,10 @@ import nodemailer from 'nodemailer';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export async function sendWelcome({ to, name, origin }) {
-  const user = process.env.SVSP_MAIL_USER, pass = process.env.SVSP_MAIL_APP_PASSWORD;
+  const user = process.env.MAIL_USER, pass = process.env.MAIL_APP_PASSWORD;
   if (!user || !pass) return false;
   let tg = '';
-  try { const u = new URL(process.env.SVSP_TELEGRAM_JOIN_URL || ''); if (u.protocol === 'https:' && u.hostname === 't.me') tg = u.href; } catch {}
+  try { const u = new URL(process.env.TELEGRAM_JOIN_URL || ''); if (u.protocol === 'https:' && u.hostname === 't.me') tg = u.href; } catch {}
   const n = esc(name);
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#0B0E15">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B0E15;padding:28px 12px"><tr><td align="center">
