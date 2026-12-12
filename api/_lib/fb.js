@@ -1,21 +1,14 @@
-// Server-side Firebase helpers (user site). Two databases:
-//   "site"    = testing project  (users, chats, tests, settings ...)  env: FIREBASE_DATABASE_URL + FIREBASE_SERVICE_ACCOUNT
-//   "courses" = courses project   (batches, pdfs)                      env: COURSES_DATABASE_URL  + COURSES_SERVICE_ACCOUNT
-// Service accounts bypass the database rules, so the rules can stay CLOSED for the public.
+// Server-only Firebase access to the separate SVSP project.
 import crypto from 'node:crypto';
+import { databaseUrl, serviceAccountConfig, firebaseWebConfig } from './svsp-firebase.js';
 
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const ENV = { site: ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_DATABASE_URL'], courses: ['COURSES_SERVICE_ACCOUNT', 'COURSES_DATABASE_URL'] };
-const envOf = (src, i) => process.env[ENV[src][i]] || process.env[ENV.site[i]]; // Skeducation: ONE database -> COURSES_* is optional
 const tok = {};
 
 async function accessToken(src) {
   const t = tok[src];
   if (t && Date.now() < t.exp - 60000) return t.v;
-  let raw = String(envOf(src, 0) || '').trim();
-  if (!raw) throw new Error(ENV[src][0] + ' not set');
-  if (raw[0] !== '{') raw = Buffer.from(raw, 'base64').toString('utf8');
-  const sa = JSON.parse(raw), now = Math.floor(Date.now() / 1000);
+  const sa = serviceAccountConfig(), now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const body = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
   const sig = b64u(crypto.createSign('RSA-SHA256').update(head + '.' + body).sign(String(sa.private_key).replace(/\\n/g, '\n')));
@@ -26,8 +19,7 @@ async function accessToken(src) {
   return tok[src].v;
 }
 async function call(src, method, path, body, qs) {
-  const base = String(envOf(src, 1) || '').replace(/\/$/, '');
-  if (!base) throw new Error(ENV[src][1] + ' not set');
+  const base = databaseUrl();
   const r = await fetch(base + '/' + path + '.json' + (qs ? '?' + qs : ''), { method, headers: { Authorization: 'Bearer ' + await accessToken(src), 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!r.ok) throw new Error('db ' + src + ' ' + r.status);
   return r.json();
@@ -49,7 +41,7 @@ export async function verifyIdToken(req) {
   const c = seen.get(k);
   if (c && c.exp > now) return c.u;
   try {
-    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(process.env.FIREBASE_API_KEY || ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t }) });
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(firebaseWebConfig().apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t }) });
     if (!r.ok) return null;
     const j = await r.json(), u = j.users && j.users[0];
     if (!u || u.disabled) return null;
@@ -74,7 +66,7 @@ export async function allowedUid(uid) {
 
 // Telegram alert (env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)
 export async function tg(text) {
-  const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
+  const t = process.env.SVSP_TELEGRAM_BOT_TOKEN, c = process.env.SVSP_TELEGRAM_CHAT_ID;
   if (!t || !c) return false;
   try {
     const r = await fetch('https://api.telegram.org/bot' + t + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c, text: String(text).slice(0, 3500) }) });
