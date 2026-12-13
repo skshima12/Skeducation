@@ -82,6 +82,10 @@
     {
       "source": "/api/notifications",
       "destination": "/api/x?r=notifications"
+    },
+    {
+      "source": "/api/results",
+      "destination": "/api/x?r=results"
     }
   ]
 }

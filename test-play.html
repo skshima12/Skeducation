@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test - Swami Vivekananda Study Point</title><meta name="theme-color" content="#0B0E15"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script defer src="quiz-parser.js"></script><script defer src="ts.js"></script><script defer src="sk-extra.js"></script><link rel="stylesheet" href="svsp-ui.css">
-</head>
+<script defer src="result-pdf.js"></script></head>
 <body><div class="app"><header class="topbar"><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SVSP"><span id="ttl">Test</span></div><button class="icon-btn" onclick="leave()">←</button></header>
 <main class="content" id="stage" style="padding-bottom:30px"><div class="skel" style="height:240px"></div></main></div><div id="toast"></div>
 <script>
@@ -217,6 +217,7 @@ function resultView(tab,flt,focus){
   st.querySelector(".seg").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==tab)resultView(b.dataset.t)};
   if(tab==="res"){
     requestAnimationFrame(()=>{const f=st.querySelector(".rs-ring .fg");setTimeout(()=>{f.style.strokeDashoffset=2*Math.PI*66*(1-R.c/R.n)},60);countUp($("sc"),R.c,R.shown?1:1300);if(R.pct>=60&&!R.shown)setTimeout(()=>confetti($("cf")),500);R.shown=1});
+    const pdfBtn=document.createElement("button"),pdfOut=document.createElement("section");pdfBtn.className="secondary";pdfBtn.textContent="View Result PDF";pdfBtn.style.cssText="width:100%;margin:12px 0;min-height:45px";st.append(pdfBtn,pdfOut);pdfBtn.onclick=()=>SVSPResult.show(pdfOut,SVSPResult.online({name:getUserName(),exam:meta.chapter,cls:meta.cls,subject:tsSubject(meta.cls,meta.subject)[1],score:R.c,total:R.n,wrong:R.w,skipped:R.s}));
     $("rt").onclick=()=>location.reload();$("bk2").onclick=back;
     $("vw").onclick=()=>resultView("rev",R.w?"wrong":R.s?"skip":"all");
     st.querySelectorAll(".rs-chip").forEach(b=>b.onclick=()=>resultView("rev",b.dataset.f,+b.dataset.k));
