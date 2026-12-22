@@ -41,7 +41,9 @@ function initFirebase() {
         // Firebase says "nobody signed in". Double-check after a moment (never log out on a momentary blip).
         setTimeout(function () {
           if (skAuth.currentUser || localStorage.getItem("sk_logged_in") !== "1") return;
-          logoutSession(); location.replace("login.html"); // really signed out (password changed / account removed)
+          logoutSession();
+          const fromResult = location.pathname.endsWith("/exam-result.html");
+          location.replace(fromResult ? "login.html?from=result" : "login.html");
         }, 2500);
       }
       _authRes();

@@ -34,8 +34,14 @@ themeInit();
 const themeBtn=document.getElementById("themeBtn");
 function syncTheme(){themeBtn.textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙"}
 syncTheme();themeBtn.onclick=()=>{toggleTheme();syncTheme()};
-if(isLoggedIn()) location.replace("index.html");
-else if(window.skRestoreSession) skRestoreSession().then(ok=>{if(ok)location.replace("index.html")});
+const returnToResult = new URLSearchParams(location.search).get("from") === "result";
+const entryDestination = returnToResult ? "exam-result.html" : "index.html";
+if(returnToResult){
+  const switchLink=document.querySelector(".switch-link a");
+  if(switchLink) switchLink.href += "?from=result";
+}
+if(isLoggedIn()) location.replace(entryDestination);
+else if(window.skRestoreSession) skRestoreSession().then(ok=>{if(ok)location.replace(entryDestination)});
 const $=id=>document.getElementById(id);
 const eye=$("pwEye"),pi=$("suPassword");
 eye.innerHTML=icon("eye",18);eye.onclick=()=>{const h=pi.type==="password";pi.type=h?"text":"password";eye.innerHTML=icon(h?"eyeoff":"eye",18)};
@@ -49,7 +55,7 @@ function showGoogle(){gUser=null;$("signupForm").style.display="none";$("stepGoo
 async function afterGoogle(u){
   let done=false;
   try{done=(await withTimeout(testDb.ref("accounts/"+u.uid).once("value"),8000)).exists()}catch(e){}
-  if(done){await skAuth.signOut();toast("✅ This Gmail is already registered. Please login.","ok");setTimeout(()=>location.replace("login.html"),1400);return}
+  if(done){await skAuth.signOut();toast("✅ This Gmail is already registered. Please login.","ok");setTimeout(()=>location.replace(returnToResult ? "login.html?from=result" : "login.html"),1400);return}
   showForm(u);
 }
 const waitAuth=async()=>{for(let i=0;i<50&&!skAuth;i++)await new Promise(r=>setTimeout(r,100));return !!skAuth};
@@ -102,7 +108,7 @@ $("signupForm").addEventListener("submit",async e=>{
     localStorage.setItem("sk_user_id",u.uid);
     stage="block-check";
     try{if(await isBlocked()){logoutSession();throw new Error("BLOCKED")}}catch(x){if(x.message==="BLOCKED")throw x}
-    location.replace("index.html");
+    location.replace(entryDestination);
   }catch(err){
     const c=err&&err.code||"";
     if(err.message!=="BLOCKED"&&!/weak-password|requires-recent-login|credential-already-in-use|email-already-in-use/.test(c)){

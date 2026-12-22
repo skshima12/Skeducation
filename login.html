@@ -25,8 +25,14 @@ themeInit();
 const themeBtn=document.getElementById("themeBtn");
 function syncTheme(){themeBtn.textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙"}
 syncTheme();themeBtn.onclick=()=>{toggleTheme();syncTheme()};
-if(isLoggedIn()) location.replace("index.html");
-else if(window.skRestoreSession) skRestoreSession().then(ok=>{if(ok)location.replace("index.html")});
+const returnToResult = new URLSearchParams(location.search).get("from") === "result";
+const entryDestination = returnToResult ? "exam-result.html" : "index.html";
+if(returnToResult){
+  const switchLink=document.querySelector(".switch-link a");
+  if(switchLink) switchLink.href += "?from=result";
+}
+if(isLoggedIn()) location.replace(entryDestination);
+else if(window.skRestoreSession) skRestoreSession().then(ok=>{if(ok)location.replace(entryDestination)});
 const $=id=>document.getElementById(id);
 const eye=$("pwEye"),pi=$("loginPassword");
 eye.innerHTML=icon("eye",18);eye.onclick=()=>{const h=pi.type==="password";pi.type=h?"text":"password";eye.innerHTML=icon(h?"eyeoff":"eye",18)};
@@ -59,7 +65,7 @@ $("loginForm").addEventListener("submit",async e=>{
     try{apiPost("/api/session-ping",{kind:"login"}).catch(function(){})}catch(x){}
     stage="block-check";
     try{if(await isBlocked()){logoutSession();throw new Error("BLOCKED")}}catch(x){if(x.message==="BLOCKED")throw x}
-    location.replace("index.html");
+    location.replace(entryDestination);
   }catch(err){
     const c=err&&err.code||"";
     try{localStorage.removeItem("sk_logged_in")}catch(x){}
