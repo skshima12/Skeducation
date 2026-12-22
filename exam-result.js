@@ -4,6 +4,12 @@
   const message = $('msg');
   const preview = $('preview');
   const login = $('resultLogin');
+  const mode = $('resultMode');
+  const submit = form.querySelector('button[type="submit"]');
+  const rollNumber = $('rn');
+  const studentName = $('studentName');
+  const fatherName = $('fatherName');
+  let byName = false;
   let downloadUrl = '';
 
   function element(tag, content, parent) {
@@ -92,17 +98,35 @@
     preview.scrollIntoView({block: 'start'});
   }
 
+  mode.onclick = () => {
+    byName = !byName;
+    mode.textContent = byName ? 'Use Roll Number' : 'Forgot Roll Number?';
+    mode.setAttribute('aria-expanded', String(byName));
+    $('rollNumberField').hidden = byName;
+    $('recoveryFields').hidden = !byName;
+    rollNumber.disabled = byName;
+    studentName.disabled = fatherName.disabled = !byName;
+    studentName.required = fatherName.required = byName;
+    login.hidden = true;
+    message.textContent = '';
+    clearResult();
+    ($('rc').value.trim() ? (byName ? studentName : rollNumber) : $('rc')).focus();
+  };
+
   form.onsubmit = async event => {
     event.preventDefault();
-    const button = form.querySelector('button');
-    button.disabled = true;
+    if (submit.disabled) return;
+    submit.disabled = mode.disabled = true;
     login.hidden = true;
     clearResult();
     message.textContent = 'रिज़ल्ट खोज रहे हैं…';
-    const data = {
-      rollCode: $('rc').value.trim(),
-      rollNumber: $('rn').value.trim(),
-    };
+    const rollCode = $('rc').value.trim();
+    const data = byName ? {
+      mode: 'forgot-roll',
+      rollCode,
+      studentName: studentName.value.trim(),
+      fatherName: fatherName.value.trim(),
+    } : {rollCode, rollNumber: rollNumber.value.trim()};
     let timer;
     try {
       const response = await Promise.race([
@@ -116,7 +140,9 @@
         message.textContent = 'इस खाते से रिज़ल्ट नहीं खुल रहा है। अपने शिक्षक से संपर्क करें।';
       } else if (!response.ok || !Array.isArray(response.result?.subjects)) {
         message.textContent = response.status === 0 ? 'इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।'
-          : response.status === 404 ? 'रोल कोड और रोल नंबर जाँचें। हो सकता है रिज़ल्ट अभी जारी न हुआ हो।'
+          : response.status === 404 ? (byName
+            ? 'रोल कोड और दोनों नामों की स्पेलिंग जाँचें। रिज़ल्ट फिर भी न मिले तो शिक्षक से संपर्क करें।'
+            : 'रोल कोड और रोल नंबर जाँचें। हो सकता है रिज़ल्ट अभी जारी न हुआ हो।')
           : response.error || 'रिज़ल्ट अभी नहीं खुल रहा है। फिर से कोशिश करें।';
       } else {
         show(response.result);
@@ -127,7 +153,7 @@
       message.textContent = error.message || 'रिज़ल्ट अभी नहीं खुल रहा है। फिर से कोशिश करें।';
     } finally {
       clearTimeout(timer);
-      button.disabled = false;
+      submit.disabled = mode.disabled = false;
     }
   };
 })();
