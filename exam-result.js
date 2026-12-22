@@ -102,7 +102,6 @@
     const data = {
       rollCode: $('rc').value.trim(),
       rollNumber: $('rn').value.trim(),
-      accessCode: $('accessCode').value.trim(),
     };
     let timer;
     try {
@@ -117,7 +116,7 @@
         message.textContent = 'इस खाते से रिज़ल्ट नहीं खुल रहा है। अपने शिक्षक से संपर्क करें।';
       } else if (!response.ok || !Array.isArray(response.result?.subjects)) {
         message.textContent = response.status === 0 ? 'इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।'
-          : response.status === 404 ? 'रोल कोड, रोल नंबर और Access Code जाँचें। हो सकता है रिज़ल्ट अभी जारी न हुआ हो।'
+          : response.status === 404 ? 'रोल कोड और रोल नंबर जाँचें। हो सकता है रिज़ल्ट अभी जारी न हुआ हो।'
           : response.error || 'रिज़ल्ट अभी नहीं खुल रहा है। फिर से कोशिश करें।';
       } else {
         show(response.result);
