@@ -21,10 +21,12 @@ async function findByName(rollCode, studentName, fatherName, query) {
     endAt: JSON.stringify(prefix + '\uf8ff'),
   });
   const cohort = await query('examResults', range.toString());
-  const matches = Object.entries(cohort || {}).filter(([key, record]) =>
-    key.startsWith(prefix) && /^\d{1,16}$/.test(key.slice(prefix.length)) &&
-    normalizedName(record?.studentName) === studentName &&
-    normalizedName(record?.fatherName) === fatherName);
+  const matches = Object.entries(cohort || {}).filter(([key, record]) => {
+    if (!key.startsWith(prefix) || !/^\d{1,16}$/.test(key.slice(prefix.length))) return false;
+    const recordedName = normalizedName(record?.studentName);
+    return normalizedName(record?.fatherName) === fatherName &&
+      (recordedName === studentName || recordedName.startsWith(studentName + ' '));
+  });
   return matches.length === 1 ? matches[0][1] : null;
 }
 
@@ -77,7 +79,7 @@ export function createHandler({ authenticate = authUser, get = dbGet, query = db
       if (!result || result.published !== true || !Array.isArray(result.subjects) || !result.subjects.length) {
         return res.status(404).json(byName ? {
           ok: false,
-          error: 'No unique published result found. Check the roll code and the spelling of both names.',
+          error: 'No unique published result found. Try the full student name and check the roll code and father’s name.',
         } : notFound);
       }
       return res.status(200).json({ ok: true, result: studentResult(result) });
