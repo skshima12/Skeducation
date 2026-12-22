@@ -169,9 +169,17 @@ window.sendTestError=()=>reportErrorToTelegram({message:"Test alert from Error H
 
 /* ---- Replace emoji glyphs in shared chrome with SVG icons ---- */
 function enhanceUI(){
-  const navMap={"HOME":"home","MY COURSES":"book","TEST SERIES":"test","CHAT":"chat","PROFILE":"user"};
+  const navMap={"HOME":"home","MY COURSES":"book","RESULT":"test","CHAT":"chat","PROFILE":"user"};
   document.querySelectorAll(".bottom-nav .nav-item").forEach(b=>{
-    const label=(b.lastChild?.textContent||"").trim().toUpperCase(),n=navMap[label],s=b.querySelector("span");
+    const labelNode=b.lastChild;
+    let label=(labelNode?.textContent||"").trim().toUpperCase();
+    if(label==="TEST SERIES"){
+      label="RESULT";
+      labelNode.textContent=label;
+      b.onclick=()=>nav("exam-result.html");
+      b.classList.remove("active");
+    }
+    const n=navMap[label],s=b.querySelector("span");
     if(n&&s){s.innerHTML=icon(n,22);if(n==="chat"&&!b.querySelector(".nav-badge"))s.insertAdjacentHTML("beforeend",'<i class="nav-badge" id="navChatBadge" hidden></i>')}
   });
   const btnMap={"←":"back","☰":"menu","🏠":"home"};
