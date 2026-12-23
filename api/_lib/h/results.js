@@ -13,6 +13,20 @@ function normalizedName(value) {
   return value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+// Name ke shabd; "Shri", "Late" jaise title aur dot ignore hote hain.
+const TITLES = new Set(['mr', 'mrs', 'ms', 'shri', 'sri', 'smt', 'late', 'dr', 'श्री', 'श्रीमती', 'स्व']);
+const words = name => name.replace(/\./g, ' ').split(' ').filter(w => w && !TITLES.has(w));
+
+// Pehla naam same hona chahiye; baaki jo shabd likhe hain wo record mein isi order mein hone chahiye.
+// "claude" -> "claude ai" match karega, lekin sirf "ai" ya "clau" nahi.
+function nameMatches(recorded, typed) {
+  const have = words(recorded), want = words(typed);
+  if (!want.length || want[0] !== have[0]) return false;
+  let i = 0;
+  for (const w of have) if (w === want[i]) i += 1;
+  return i === want.length;
+}
+
 async function findByName(rollCode, studentName, fatherName, query) {
   const prefix = rollCode + '_';
   const range = new URLSearchParams({
@@ -23,10 +37,13 @@ async function findByName(rollCode, studentName, fatherName, query) {
   const cohort = await query('examResults', range.toString());
   const matches = Object.entries(cohort || {}).filter(([key, record]) => {
     if (!key.startsWith(prefix) || !/^\d{1,16}$/.test(key.slice(prefix.length))) return false;
-    const recordedName = normalizedName(record?.studentName);
-    return normalizedName(record?.fatherName) === fatherName &&
-      (recordedName === studentName || recordedName.startsWith(studentName + ' '));
+    return nameMatches(normalizedName(record?.studentName), studentName) &&
+      nameMatches(normalizedName(record?.fatherName), fatherName);
   });
+  // Ek se zyada mile to poora naam exactly milne wala chunein.
+  const exact = matches.filter(([, record]) => normalizedName(record.studentName) === studentName &&
+    normalizedName(record.fatherName) === fatherName);
+  if (exact.length === 1) return exact[0][1];
   return matches.length === 1 ? matches[0][1] : null;
 }
 
@@ -79,7 +96,7 @@ export function createHandler({ authenticate = authUser, get = dbGet, query = db
       if (!result || result.published !== true || !Array.isArray(result.subjects) || !result.subjects.length) {
         return res.status(404).json(byName ? {
           ok: false,
-          error: 'No unique published result found. Try the full student name and check the roll code and father’s name.',
+          error: 'No unique published result found. Check the roll code and first names, or type the full names.',
         } : notFound);
       }
       return res.status(200).json({ ok: true, result: studentResult(result) });
